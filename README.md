@@ -3,8 +3,9 @@
 
 CSE 170 Final Project — UC San Diego
 
-An interactive prototype for discovering, reserving,
-and accessing gaming computers at TEC Café.
+An interactive prototype designed to help students
+discover, reserve, and access gaming computers
+at both TEC Café locations.
 
 ## Live Demo
 
@@ -12,18 +13,45 @@ https://kinerboi.github.io/cse170finalproject/
 
 ## Features
 
-- Interactive computer floor map
-- Current computer occupancy
-- Search by computer ID or game
-- Individual workstation game libraries
+### Dual Café Dashboard
+
+- TEC 1 and TEC 2 split-screen dashboard
+- Twelve interactive computer workstations
+- Individual café occupancy percentages
+- Simulated waitlist counts
+- Current computer availability
+- Search by computer ID, location, or game
+
+### Workstation Details
+
+- Individual game libraries
+- Computer specifications
+- Workstation location
+- Current physical occupancy
 - Daily availability schedules
-- Future computer reservations
+
+### Reservations
+
 - Pacific time scheduling
+- Interactive reservation calendar
+- Thirty-minute availability intervals
+- Future computer reservations
 - Overlapping reservation prevention
-- Simulated walk-in priority
 - Reservation modification and cancellation
+- Reservation history
+
+### Walk-In Access
+
+- Simulated in-person check-in
+- Walk-in priority for idle computers
+- Automatic occupancy updates
+
+### Additional Features
+
+- Demo student authentication
 - Reminder preferences
-- Responsive desktop and mobile interface
+- Browser local storage
+- Responsive desktop and mobile layouts
 
 ## Technologies
 
@@ -33,15 +61,20 @@ https://kinerboi.github.io/cse170finalproject/
 - Browser Local Storage
 - GitHub Pages
 
-## Prototype
+## Prototype Disclaimer
 
-All computer occupancy, game inventories,
-operating hours, authentication, and notifications
-are simulated for demonstration purposes.
+This application is a high-fidelity interactive
+prototype created for CSE 170.
+
+All workstation inventories, café layouts,
+waitlists, occupancy data, operating hours,
+authentication, and notifications are simulated.
 
 This is not an official UC San Diego service.
 
 ## Running Locally
 
-Open index.html in a browser or use VS Code Live Server.
+Open index.html in a browser or use VS Code
+Live Server.
+
 No additional dependencies are required.

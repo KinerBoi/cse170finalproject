@@ -68,6 +68,12 @@ const icons = {
 
     bell: `
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+    `,
+
+    users: `
+        <circle cx="9" cy="8" r="3"/>
+        <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
+        <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/>
     `
 };
 
@@ -91,17 +97,36 @@ function icon(name, size = 20) {
 
 
 // ==========================================
-// SIMULATED COMPUTER DATA
+// TEC CAFE LOCATIONS
 // ==========================================
 
-// Schedule blocks use minutes after midnight.
-// checkedIn: true means physically occupied
-// during that scheduled block.
+const cafes = [
+    {
+        id: "tec1",
+        name: "TEC 1",
+        waitlist: 2
+    },
+
+    {
+        id: "tec2",
+        name: "TEC 2",
+        waitlist: 4
+    }
+];
+
+
+// ==========================================
+// TEC 1 COMPUTERS
+// ==========================================
+
+// All schedules and game libraries are simulated.
+// Time blocks use minutes after midnight.
 
 const computers = [
     {
         id: "TEC-11",
-        location: "North wall, seat 1",
+        cafe: "tec1",
+        location: "TEC 1 · North wall, seat 1",
         displays: "Single monitor",
 
         games: [
@@ -118,7 +143,8 @@ const computers = [
 
     {
         id: "TEC-12",
-        location: "North wall, seat 2",
+        cafe: "tec1",
+        location: "TEC 1 · North wall, seat 2",
         displays: "Dual monitors",
 
         games: [
@@ -136,7 +162,8 @@ const computers = [
 
     {
         id: "TEC-13",
-        location: "North wall, seat 3",
+        cafe: "tec1",
+        location: "TEC 1 · North wall, seat 3",
         displays: "Single monitor",
 
         games: [
@@ -153,7 +180,8 @@ const computers = [
 
     {
         id: "TEC-14",
-        location: "South row, seat 1",
+        cafe: "tec1",
+        location: "TEC 1 · South row, seat 1",
         displays: "Single monitor",
 
         games: [
@@ -169,7 +197,8 @@ const computers = [
 
     {
         id: "TEC-15",
-        location: "South row, seat 2",
+        cafe: "tec1",
+        location: "TEC 1 · South row, seat 2",
         displays: "Dual monitors",
 
         games: [
@@ -187,7 +216,8 @@ const computers = [
 
     {
         id: "TEC-16",
-        location: "South row, seat 3",
+        cafe: "tec1",
+        location: "TEC 1 · South row, seat 3",
         displays: "Dual monitors",
 
         games: [
@@ -199,6 +229,122 @@ const computers = [
 
         blocks: [
             { start: 840, end: 900, checkedIn: false }
+        ]
+    },
+
+
+    // ======================================
+    // TEC 2 COMPUTERS
+    // ======================================
+
+    {
+        id: "TEC-21",
+        cafe: "tec2",
+        location: "TEC 2 · North wall, seat 1",
+        displays: "Dual monitors",
+
+        games: [
+            "Valorant",
+            "Counter-Strike 2",
+            "Overwatch 2",
+            "Apex Legends"
+        ],
+
+        blocks: [
+            { start: 480, end: 660, checkedIn: true },
+            { start: 840, end: 960, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-22",
+        cafe: "tec2",
+        location: "TEC 2 · North wall, seat 2",
+        displays: "Dual monitors",
+
+        games: [
+            "Valorant",
+            "League of Legends",
+            "Counter-Strike 2",
+            "Fortnite"
+        ],
+
+        blocks: [
+            { start: 480, end: 720, checkedIn: true },
+            { start: 960, end: 1080, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-23",
+        cafe: "tec2",
+        location: "TEC 2 · North wall, seat 3",
+        displays: "Single monitor",
+
+        games: [
+            "Minecraft",
+            "Rocket League",
+            "Teamfight Tactics"
+        ],
+
+        blocks: [
+            { start: 660, end: 780, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-24",
+        cafe: "tec2",
+        location: "TEC 2 · South row, seat 1",
+        displays: "Single monitor",
+
+        games: [
+            "Fortnite",
+            "Overwatch 2",
+            "Minecraft"
+        ],
+
+        blocks: [
+            { start: 480, end: 600, checkedIn: false },
+            { start: 900, end: 1020, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-25",
+        cafe: "tec2",
+        location: "TEC 2 · South row, seat 2",
+        displays: "Dual monitors",
+
+        games: [
+            "Valorant",
+            "Apex Legends",
+            "Counter-Strike 2",
+            "Rocket League"
+        ],
+
+        blocks: [
+            { start: 480, end: 690, checkedIn: true },
+            { start: 780, end: 900, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-26",
+        cafe: "tec2",
+        location: "TEC 2 · South row, seat 3",
+        displays: "Dual monitors",
+
+        games: [
+            "League of Legends",
+            "Minecraft",
+            "Fortnite",
+            "Overwatch 2"
+        ],
+
+        blocks: [
+            { start: 480, end: 630, checkedIn: true },
+            { start: 1020, end: 1140, checkedIn: false }
         ]
     }
 ];
@@ -235,6 +381,7 @@ function saveStorage() {
     try {
         localStorage.setItem(
             STORAGE_KEY,
+
             JSON.stringify({
                 reservations,
                 walkins,
@@ -243,7 +390,8 @@ function saveStorage() {
             })
         );
     } catch {
-        // The prototype can still run without storage.
+        // The prototype can still run
+        // without local storage.
     }
 }
 
@@ -291,9 +439,11 @@ function today() {
 function currentMinute() {
     const p = pacificParts();
 
-    return p.hour * 60 +
+    return (
+        p.hour * 60 +
         p.minute +
-        p.second / 60;
+        p.second / 60
+    );
 }
 
 function shiftDate(date, amount) {
@@ -342,8 +492,8 @@ function clockText() {
     });
 }
 
-// Convert Pacific wall-clock time to an absolute
-// timestamp, including daylight saving time.
+// Convert Pacific wall-clock time into an
+// absolute timestamp, including daylight saving.
 
 function dateTime(date, minutes) {
     const [year, month, day] =
@@ -404,10 +554,11 @@ let statusFilter = "all";
 let detailDate = today();
 let bookingDate = today();
 let bookingStart = null;
-let duration = 60;
 
+let duration = 60;
 let editing = null;
 let receipt = null;
+
 let reservationTab = "upcoming";
 let error = "";
 
@@ -419,6 +570,12 @@ function selectedPC() {
     return computers.find(
         computer => computer.id === selected
     ) || computers[0];
+}
+
+function cafeName(computer) {
+    return cafes.find(
+        cafe => cafe.id === computer.cafe
+    )?.name || "TEC Café";
 }
 
 
@@ -439,7 +596,7 @@ function upcomingReservation(reservation) {
 }
 
 function blocksFor(computer, date, exclude = null) {
-    // Simulated reservations repeat each day.
+    // Example schedules repeat each day.
 
     const sampleBlocks = computer.blocks.map(
         block => ({
@@ -462,7 +619,6 @@ function blocksFor(computer, date, exclude = null) {
                 reservation.duration,
 
             checkedIn: false,
-
             sample: false
         }));
 
@@ -509,7 +665,8 @@ function currentStatus(computer) {
         return "occupied";
     }
 
-    // Reserved means booked but not physically in use.
+    // Reserved means booked, but not
+    // physically in use.
 
     if (currentBlocks.length > 0) {
         return "reserved";
@@ -540,14 +697,12 @@ function slotOK(
         return false;
     }
 
-    // All reservations must begin in the future.
-
     if (dateTime(date, start) <= Date.now()) {
         return false;
     }
 
-    // Current workstation status does NOT prevent
-    // a future reservation. Only overlapping blocks do.
+    // Future reservations are allowed on any PC.
+    // Only overlapping schedules are blocked.
 
     return !blocksFor(
         computer,
@@ -620,9 +775,9 @@ function walkIn(computer) {
         block => block.start > now
     );
 
-    // A physically present student may use an idle
-    // reserved computer without extending past the
-    // next scheduled booking or the current block.
+    // Walk-ins receive priority when a computer
+    // is physically idle. The simulated session
+    // is limited to the next reservation boundary.
 
     const end = Math.min(
         now + 30,
@@ -783,6 +938,7 @@ function logo() {
 function pageTitle(title, description) {
     return `
         <div class="pagehead">
+
             <div>
                 <div class="eyebrow">
                     UC San Diego · TEC Café
@@ -793,22 +949,30 @@ function pageTitle(title, description) {
             </div>
 
             <div class="live-meta">
+
                 <span class="live-clock" data-clock>
                     ${clockText()}
                 </span>
 
-                <span class="tag">
-                    Demo v3 ·
+                <span class="tag" data-hours>
+                    Demo v4 ·
                     ${
                         isOpen()
                             ? "Open until 8 PM"
                             : "Currently closed"
                     }
                 </span>
+
             </div>
+
         </div>
     `;
 }
+
+
+// ==========================================
+// NAVIGATION
+// ==========================================
 
 function header() {
     const navigation = [
@@ -819,10 +983,13 @@ function header() {
 
     return `
         <header class="header">
+
             <div class="header-inner">
+
                 ${logo()}
 
-                <nav class="nav">
+                <nav class="nav" aria-label="Main navigation">
+
                     ${navigation.map(
                         ([target, title, symbol]) => {
 
@@ -847,9 +1014,11 @@ function header() {
                             </button>
                         `;
                     }).join("")}
+
                 </nav>
 
                 <div class="account">
+
                     <div class="avatar">UC</div>
 
                     ${button(
@@ -857,8 +1026,11 @@ function header() {
                         "signout",
                         "quiet"
                     )}
+
                 </div>
+
             </div>
+
         </header>
     `;
 }
@@ -871,10 +1043,13 @@ function header() {
 function loginPage() {
     return `
         <main class="login">
+
             <section class="login-hero">
+
                 ${logo()}
 
                 <div class="hero-copy">
+
                     <div class="eyebrow">
                         UC San Diego · Student spaces
                     </div>
@@ -888,14 +1063,17 @@ function loginPage() {
                         Find a gaming station and
                         reserve your next session.
                     </p>
+
                 </div>
 
                 <small>
                     CSE 170 · Interactive prototype
                 </small>
+
             </section>
 
             <section class="login-form">
+
                 <div>
                     <div class="eyebrow">
                         Student access
@@ -906,12 +1084,14 @@ function loginPage() {
                     <p>Sign in to TEC Café.</p>
 
                     <label class="field">
+
                         Demo account
 
                         <input
                             value="student@ucsd.edu"
                             readonly
                         >
+
                     </label>
 
                     ${button(
@@ -923,15 +1103,18 @@ function loginPage() {
                     <p class="fine">
                         No real UCSD credentials required.
                     </p>
+
                 </div>
+
             </section>
+
         </main>
     `;
 }
 
 
 // ==========================================
-// INTERACTIVE COMPUTER MAP
+// SEARCH AND FILTERING
 // ==========================================
 
 function matchesFilter(computer) {
@@ -942,6 +1125,7 @@ function matchesFilter(computer) {
     const matchesSearch =
         !query ||
         computer.id.toLowerCase().includes(query) ||
+        cafeName(computer).toLowerCase().includes(query) ||
         computer.games.some(game =>
             game.toLowerCase().includes(query)
         );
@@ -956,6 +1140,7 @@ function matchesFilter(computer) {
 function mapLegend() {
     return `
         <div class="legend">
+
             <span class="available">
                 <i></i> Available
             </span>
@@ -967,34 +1152,161 @@ function mapLegend() {
             <span class="reserved">
                 <i></i> Reserved
             </span>
+
         </div>
     `;
 }
 
-function statsHTML() {
-    return [
-        "available",
-        "occupied",
-        "reserved"
-    ].map(status => {
 
-        const count = computers.filter(
-            computer =>
-                currentStatus(computer) === status
-        ).length;
+// ==========================================
+// CAFE STATISTICS
+// ==========================================
 
-        return `
-            <div class="stat ${status}">
-                <strong>${count}</strong>
-                <span>${capitalize(status)}</span>
-            </div>
-        `;
-    }).join("");
+function cafeComputers(cafe) {
+    return computers.filter(
+        computer => computer.cafe === cafe.id
+    );
 }
 
-function floorMap() {
+function cafeStats(cafe) {
+    const stations = cafeComputers(cafe);
+
+    const available = stations.filter(
+        computer =>
+            currentStatus(computer) === "available"
+    ).length;
+
+    const occupied = stations.filter(
+        computer =>
+            currentStatus(computer) === "occupied"
+    ).length;
+
+    const reserved = stations.filter(
+        computer =>
+            currentStatus(computer) === "reserved"
+    ).length;
+
+    // Only physical computer usage counts
+    // toward the occupancy percentage.
+
+    const occupancy = stations.length
+        ? Math.round(
+            occupied / stations.length * 100
+        )
+        : 0;
+
+    return {
+        available,
+        occupied,
+        reserved,
+        occupancy,
+        total: stations.length,
+
+        // Simulated waitlist count.
+
+        waitlist: isOpen() ? cafe.waitlist : 0
+    };
+}
+
+
+// ==========================================
+// OCCUPANCY AND WAITLIST UI
+// ==========================================
+
+function cafeMetrics(cafe) {
+    const stats = cafeStats(cafe);
+
+    const occupancyColor =
+        stats.occupancy >= 80
+            ? "var(--red)"
+            : stats.occupancy >= 50
+                ? "var(--gold)"
+                : "var(--green)";
+
+    return `
+        <div class="cafe-metrics">
+
+            <div class="cafe-metric">
+
+                <small>Occupancy</small>
+
+                <strong style="color:${occupancyColor}">
+                    ${stats.occupancy}%
+                </strong>
+
+                <div
+                    class="occupancy-track"
+                    role="progressbar"
+                    aria-label="Physical occupancy"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="${stats.occupancy}"
+                >
+
+                    <div
+                        class="occupancy-fill"
+                        style="
+                            width:${stats.occupancy}%;
+                            background:${occupancyColor};
+                        "
+                    ></div>
+
+                </div>
+
+                <small>
+                    ${stats.occupied} of
+                    ${stats.total} computers in use
+                </small>
+
+            </div>
+
+            <div class="cafe-metric">
+
+                <small>Waitlist</small>
+
+                <strong>${stats.waitlist}</strong>
+
+                <div class="waitlist-label">
+                    ${icon("users", 16)}
+                    Students waiting
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="cafe-status-summary">
+
+            <span class="available">
+                <i></i>
+                ${stats.available} idle / unreserved
+            </span>
+
+            <span class="occupied">
+                <i></i>
+                ${stats.occupied} occupied
+            </span>
+
+            <span class="reserved">
+                <i></i>
+                ${stats.reserved} reserved
+            </span>
+
+        </div>
+    `;
+}
+
+
+// ==========================================
+// INDIVIDUAL CAFE MAP
+// ==========================================
+
+function floorMap(cafe) {
+    const stations = cafeComputers(cafe);
+
     return `
         <div class="floor">
+
             <div class="floor-label">
                 North wall / windows
             </div>
@@ -1002,8 +1314,11 @@ function floorMap() {
             <div class="windows"></div>
 
             <div class="stations">
-                ${computers.map((computer, index) => {
-                    const status = currentStatus(computer);
+
+                ${stations.map((computer, index) => {
+
+                    const status =
+                        currentStatus(computer);
 
                     return `
                         ${
@@ -1020,119 +1335,186 @@ function floorMap() {
                                     ? "disabled"
                                     : ""
                             }
-                            aria-label="${computer.id},
-                                ${status}"
+                            aria-label="${computer.id}, ${status}"
                         >
-                            ${icon("monitor", 32)}
 
-                            <strong>${computer.id}</strong>
+                            ${icon("monitor", 28)}
+
+                            <strong>
+                                ${computer.id}
+                            </strong>
 
                             <small>
                                 ${capitalize(status)}
                             </small>
+
                         </button>
                     `;
                 }).join("")}
+
             </div>
 
             <div class="floor-bottom">
+
                 <span>↑ Entrance</span>
+
                 <span>Café counter</span>
+
             </div>
+
         </div>
 
-        ${mapLegend()}
-
         ${
-            computers.some(matchesFilter)
+            stations.some(matchesFilter)
                 ? ""
                 : `
-                    <p class="muted" style="margin-top:15px">
-                        No computers match your search.
+                    <p class="no-matches">
+                        No matching computers here.
                     </p>
                 `
         }
     `;
 }
 
+
+// ==========================================
+// CAFE DASHBOARD CARDS
+// ==========================================
+
+function cafeCard(cafe) {
+    return `
+        <section class="card cafe-card">
+
+            <div class="cafe-heading">
+
+                <div>
+                    <div class="eyebrow">
+                        Gaming lounge
+                    </div>
+
+                    <h2>${cafe.name}</h2>
+                </div>
+
+                <span
+                    class="cafe-open-status
+                    ${isOpen() ? "is-open" : ""}"
+                >
+                    ${isOpen() ? "Open" : "Closed"}
+                </span>
+
+            </div>
+
+            ${cafeMetrics(cafe)}
+
+            ${floorMap(cafe)}
+
+        </section>
+    `;
+}
+
+function cafesHTML() {
+    return cafes.map(cafeCard).join("");
+}
+
+
+// ==========================================
+// MAIN DASHBOARD
+// ==========================================
+
 function findPage() {
     return `
         ${pageTitle(
             "Find a computer",
-            "Select a workstation to view its schedule."
+            "Explore both TEC Café locations."
         )}
 
-        <div class="stats" id="stats">
-            ${statsHTML()}
-        </div>
-
-        <section class="card map-card">
-            <div class="row section-head">
-                <div>
-                    <h2>Computer map</h2>
-
-                    <p>
-                        Choose any computer to book ahead.
-                    </p>
-                </div>
-
-                ${button(
-                    icon("refresh", 16) + " Refresh",
-                    "refresh",
-                    "quiet"
-                )}
-            </div>
+        <section class="card dashboard-toolbar">
 
             <div class="filters">
+
                 <label class="field">
+
                     Search by computer or game
 
                     <input
                         id="search"
-                        placeholder="e.g. TEC-12 or Valorant"
+                        placeholder="e.g. TEC-21 or Valorant"
                         value="${escapeHTML(searchQuery)}"
                     >
+
                 </label>
 
                 <label class="field">
+
                     Current status
 
                     <select id="status-filter">
+
                         ${options([
                             ["all", "All computers"],
                             ["available", "Available"],
                             ["occupied", "Occupied"],
                             ["reserved", "Reserved"]
                         ], statusFilter)}
+
                     </select>
+
                 </label>
+
             </div>
 
-            <div id="map">
-                ${floorMap()}
-            </div>
+            <div class="toolbar-actions">
 
-            <div style="margin-top:12px">
                 ${button(
                     "Clear filters",
                     "clear",
                     "quiet"
                 )}
+
+                ${button(
+                    icon("refresh", 16) + " Refresh",
+                    "refresh",
+                    "quiet"
+                )}
+
             </div>
+
         </section>
+
+        ${
+            !isOpen()
+                ? `
+                    <div class="note" style="margin-bottom:18px">
+
+                        ${icon("clock", 18)}
+
+                        Both cafés are currently closed.
+                        Future reservations are still available.
+
+                    </div>
+                `
+                : ""
+        }
+
+        <div class="cafe-grid" id="map">
+
+            ${cafesHTML()}
+
+        </div>
+
+        <div class="dashboard-legend">
+
+            ${mapLegend()}
+
+        </div>
     `;
 }
 
 function refreshMap() {
     const map = document.querySelector("#map");
-    const stats = document.querySelector("#stats");
 
     if (map) {
-        map.innerHTML = floorMap();
-    }
-
-    if (stats) {
-        stats.innerHTML = statsHTML();
+        map.innerHTML = cafesHTML();
     }
 }
 
@@ -1144,6 +1526,7 @@ function refreshMap() {
 function timelineLegend() {
     return `
         <div class="legend">
+
             <span class="available">
                 <i></i> Free
             </span>
@@ -1157,8 +1540,9 @@ function timelineLegend() {
             </span>
 
             <span class="elapsed">
-                <i></i> Past
+                <i></i> Past / started
             </span>
+
         </div>
     `;
 }
@@ -1180,7 +1564,9 @@ function timeline(
 
     return `
         <div class="timeline">
+
             ${allTimes().map(start => {
+
                 const end = start + 30;
 
                 const overlapping = blocks.filter(
@@ -1217,7 +1603,9 @@ function timeline(
                 } else if (overlapping.length) {
                     status = "reserved";
                     label = "Booked";
-                } else if (nowSlot) {
+                } else if (
+                    dateTime(date, start) <= Date.now()
+                ) {
                     status = "elapsed";
                     label = "Started";
                 }
@@ -1229,6 +1617,14 @@ function timeline(
                     bookingMode ? duration : 30,
                     exclude
                 );
+
+                if (
+                    bookingMode &&
+                    status === "available" &&
+                    !enabled
+                ) {
+                    label = "Too short";
+                }
 
                 const chosen =
                     bookingMode &&
@@ -1245,12 +1641,17 @@ function timeline(
                             ${chosen ? "chosen-slot" : ""}"
                         data-action="${action}:${start}"
                         ${enabled ? "" : "disabled"}
+                        aria-label="${timeLabel(start)}, ${label}"
                     >
+
                         <strong>${timeLabel(start)}</strong>
+
                         <small>${label}</small>
+
                     </button>
                 `;
             }).join("")}
+
         </div>
 
         ${timelineLegend()}
@@ -1265,8 +1666,11 @@ function timeline(
 function feature(label, value) {
     return `
         <div class="feature">
+
             <small>${label}</small>
+
             <strong>${value}</strong>
+
         </div>
     `;
 }
@@ -1276,9 +1680,14 @@ function detailsPage() {
     const status = currentStatus(computer);
 
     const statusDescriptions = {
-        available: "No one is currently using this computer.",
-        occupied: "Someone is physically using this computer.",
-        reserved: "Booked but not currently in use. Walk-ins have priority."
+        available:
+            "No one is currently using this computer.",
+
+        occupied:
+            "Someone is physically using this computer.",
+
+        reserved:
+            "Booked but not currently in use. Walk-ins have priority."
     };
 
     let walkinButton = "";
@@ -1309,18 +1718,23 @@ function detailsPage() {
 
         ${pageTitle(
             computer.id,
-            computer.location + " · TEC Café"
+            computer.location
         )}
 
         <div class="grid">
+
             <div class="stack">
+
                 <section class="card">
+
                     <div class="row">
+
                         <div class="iconbox">
                             ${icon("monitor", 28)}
                         </div>
 
                         ${pill(status)}
+
                     </div>
 
                     <h2 style="margin-top:16px">
@@ -1339,6 +1753,12 @@ function detailsPage() {
                     </p>
 
                     <div class="featuregrid">
+
+                        ${feature(
+                            "Location",
+                            cafeName(computer)
+                        )}
+
                         ${feature(
                             "Displays",
                             computer.displays
@@ -1354,20 +1774,20 @@ function detailsPage() {
                             "Keyboard & mouse"
                         )}
 
-                        ${feature(
-                            "Location",
-                            computer.location
-                        )}
                     </div>
 
                     <div class="note">
+
                         ${icon("pin", 18)}
 
                         <div>
+
                             <strong>Where to find it</strong>
 
                             <p>${computer.location}</p>
+
                         </div>
+
                     </div>
 
                     ${
@@ -1379,39 +1799,54 @@ function detailsPage() {
                             `
                             : ""
                     }
+
                 </section>
 
                 <section class="card">
+
                     <div class="row">
+
                         <h2>Available games</h2>
 
                         <small>
                             ${computer.games.length} installed
                         </small>
+
                     </div>
 
                     <div class="games">
+
                         ${computer.games.map(game => `
                             <div class="game">
+
                                 ${icon("gamepad", 18)}
+
                                 ${escapeHTML(game)}
+
                             </div>
                         `).join("")}
+
                     </div>
+
                 </section>
+
             </div>
 
             <section class="card">
+
                 <div class="section-head">
+
                     <h2>Daily availability</h2>
 
                     <p>
-                        Select a free time to reserve.
+                        Select a free time.
                         8 AM – 8 PM Pacific.
                     </p>
+
                 </div>
 
                 <div class="date-nav">
+
                     <button
                         class="date-arrow"
                         data-action="detail-day:-1"
@@ -1436,25 +1871,30 @@ function detailsPage() {
                     >
                         ›
                     </button>
+
                 </div>
 
                 ${timeline(computer, detailDate)}
 
                 <div style="margin-top:20px">
+
                     ${button(
                         "Book another time " + icon("arrow", 17),
                         "bookpc",
                         "primary wide"
                     )}
+
                 </div>
+
             </section>
+
         </div>
     `;
 }
 
 
 // ==========================================
-// BOOKING CALENDAR
+// RESERVATION CALENDAR
 // ==========================================
 
 function calendar() {
@@ -1478,12 +1918,24 @@ function calendar() {
             year: "numeric"
         });
 
+    const firstDay = new Date(
+        Date.UTC(year, month, 1)
+    ).toISOString().slice(0, 10);
+
+    const currentMonth = today().slice(0, 7);
+
     return `
         <div class="date-nav">
+
             <button
                 class="date-arrow"
                 data-action="month:-1"
                 aria-label="Previous month"
+                ${
+                    firstDay.slice(0, 7) <= currentMonth
+                        ? "disabled"
+                        : ""
+                }
             >
                 ‹
             </button>
@@ -1497,9 +1949,11 @@ function calendar() {
             >
                 ›
             </button>
+
         </div>
 
         <div class="calendar">
+
             ${["M", "T", "W", "T", "F", "S", "S"]
                 .map(day => `<span>${day}</span>`)
                 .join("")}
@@ -1524,11 +1978,13 @@ function calendar() {
                         }"
                         ${date < today() ? "disabled" : ""}
                         aria-label="${dateLabel(date)}"
+                        aria-pressed="${bookingDate === date}"
                     >
                         ${i + 1}
                     </button>
                 `;
             }).join("")}
+
         </div>
     `;
 }
@@ -1542,17 +1998,21 @@ function bookAt(
     selected = id;
     bookingDate = date || today();
     bookingStart = start;
+
     duration = length;
     editing = null;
 
     chooseValidStart();
 
-    // If today is fully booked or already over,
-    // find the next day with a free session.
+    // If no explicit date was selected and
+    // today is full, find the next available day.
 
     if (!date && bookingStart === null) {
         for (let i = 0; i < 7; i++) {
-            bookingDate = shiftDate(bookingDate, 1);
+            bookingDate = shiftDate(
+                bookingDate,
+                1
+            );
 
             chooseValidStart();
 
@@ -1578,12 +2038,14 @@ function reservationSummary(
     const valid = Number.isFinite(start);
 
     const fields = [
+        ["Café", cafeName(computer)],
         ["Workstation", computer.id],
         ["Location", computer.location],
         ["Date", dateLabel(date)],
 
         [
             "Time",
+
             valid
                 ? timeLabel(start) + " – " +
                     timeLabel(start + length)
@@ -1595,14 +2057,40 @@ function reservationSummary(
 
     return `
         <div class="summary">
+
             ${fields.map(([label, value]) => `
                 <div class="summary-line">
+
                     <span>${label}</span>
+
                     <strong>${escapeHTML(value)}</strong>
+
                 </div>
             `).join("")}
+
         </div>
     `;
+}
+
+
+// ==========================================
+// COMPUTER SELECTOR
+// ==========================================
+
+function computerOptions() {
+    return cafes.map(cafe => `
+        <optgroup label="${cafe.name}">
+
+            ${options(
+                cafeComputers(cafe).map(computer => [
+                    computer.id,
+                    computer.id + " · " + computer.displays
+                ]),
+                selected
+            )}
+
+        </optgroup>
+    `).join("");
 }
 
 
@@ -1631,9 +2119,11 @@ function bookingPage() {
     return `
         ${button(
             icon("back", 16) +
-            (editing
-                ? "My reservations"
-                : "Computer details"),
+            (
+                editing
+                    ? "My reservations"
+                    : "Computer details"
+            ),
 
             editing
                 ? "nav:reservations"
@@ -1648,20 +2138,21 @@ function bookingPage() {
         )}
 
         <div class="grid">
+
             <div class="stack">
+
                 <section class="card">
+
                     <label class="field">
+
                         Workstation
 
                         <select id="computer">
-                            ${options(
-                                computers.map(c => [
-                                    c.id,
-                                    c.id + " · " + c.displays
-                                ]),
-                                selected
-                            )}
+
+                            ${computerOptions()}
+
                         </select>
+
                     </label>
 
                     <h2 style="margin-top:20px">
@@ -1671,13 +2162,16 @@ function bookingPage() {
                     ${calendar()}
 
                     <div class="formgrid">
+
                         <label class="field">
+
                             Start time
 
                             <select
                                 id="start-time"
                                 ${times.length ? "" : "disabled"}
                             >
+
                                 ${
                                     times.length
                                         ? options(
@@ -1693,13 +2187,17 @@ function bookingPage() {
                                             </option>
                                         `
                                 }
+
                             </select>
+
                         </label>
 
                         <label class="field">
+
                             Duration
 
                             <select id="duration">
+
                                 ${options(
                                     DURATIONS.map(time => [
                                         time,
@@ -1707,19 +2205,26 @@ function bookingPage() {
                                     ]),
                                     duration
                                 )}
+
                             </select>
+
                         </label>
+
                     </div>
+
                 </section>
 
                 <section class="card">
+
                     <div class="section-head">
+
                         <h2>Daily availability</h2>
 
                         <p>
                             Free slots must fit your
                             selected session length.
                         </p>
+
                     </div>
 
                     ${timeline(
@@ -1727,10 +2232,13 @@ function bookingPage() {
                         bookingDate,
                         true
                     )}
+
                 </section>
+
             </div>
 
             <section class="card">
+
                 <h2>Review your session</h2>
 
                 ${reservationSummary(
@@ -1743,7 +2251,10 @@ function bookingPage() {
                 ${
                     !times.length
                         ? `
-                            <div class="note" style="margin-bottom:15px">
+                            <div
+                                class="note"
+                                style="margin-bottom:15px"
+                            >
                                 No sessions of this length
                                 are available. Choose another
                                 date or a shorter duration.
@@ -1755,7 +2266,7 @@ function bookingPage() {
                 ${
                     error
                         ? `
-                            <div class="error">
+                            <div class="error" role="alert">
                                 ${escapeHTML(error)}
                             </div>
                         `
@@ -1773,6 +2284,7 @@ function bookingPage() {
                 )}
 
                 <div class="note" style="margin-top:16px">
+
                     ${icon("clock", 18)}
 
                     <div>
@@ -1780,8 +2292,11 @@ function bookingPage() {
                         Walk-in students have priority
                         when a station is idle.
                     </div>
+
                 </div>
+
             </section>
+
         </div>
     `;
 }
@@ -1805,7 +2320,9 @@ function confirmReservation() {
             "That time is no longer available. " +
             "Please select another session.";
 
+        chooseValidStart();
         render();
+
         return;
     }
 
@@ -1815,6 +2332,7 @@ function confirmReservation() {
             Date.now().toString(36).toUpperCase(),
 
         pc: computer.id,
+        cafe: computer.cafe,
         date: bookingDate,
         start: bookingStart,
         duration: duration,
@@ -1835,6 +2353,11 @@ function confirmReservation() {
     go("success");
 }
 
+
+// ==========================================
+// CONFIRMATION PAGE
+// ==========================================
+
 function successPage() {
     if (!receipt) {
         return findPage();
@@ -1846,11 +2369,16 @@ function successPage() {
 
     return `
         <section class="card success">
+
             <div class="success-icon">
+
                 ${icon("check", 40)}
+
             </div>
 
-            <div class="eyebrow">You're all set</div>
+            <div class="eyebrow">
+                You're all set
+            </div>
 
             <h1>Reservation confirmed.</h1>
 
@@ -1866,6 +2394,7 @@ function successPage() {
             )}
 
             <div class="stack">
+
                 ${button(
                     "View my reservations " +
                     icon("arrow", 17),
@@ -1879,14 +2408,16 @@ function successPage() {
                     "nav:find",
                     "secondary wide"
                 )}
+
             </div>
+
         </section>
     `;
 }
 
 
 // ==========================================
-// MY RESERVATIONS
+// RESERVATION CARDS
 // ==========================================
 
 function reservationCard(reservation) {
@@ -1901,27 +2432,44 @@ function reservationCard(reservation) {
     const upcoming =
         upcomingReservation(reservation);
 
+    const hasStarted =
+        dateTime(
+            reservation.date,
+            reservation.start
+        ) <= Date.now();
+
     const status = upcoming
-        ? "Confirmed"
+        ? hasStarted
+            ? "Session active"
+            : "Confirmed"
         : reservation.status === "cancelled"
             ? "Cancelled"
             : "Completed";
 
     return `
         <section class="card">
+
             <div class="row">
+
                 <div>
+
                     <div class="eyebrow">
                         ${escapeHTML(reservation.id)}
                     </div>
 
                     <h2>${computer.id}</h2>
+
+                    <small>${cafeName(computer)}</small>
+
                 </div>
 
-                <span class="pill
-                    ${upcoming ? "available" : "elapsed"}">
+                <span
+                    class="pill
+                    ${upcoming ? "available" : "elapsed"}"
+                >
                     ${status}
                 </span>
+
             </div>
 
             ${reservationSummary(
@@ -1935,10 +2483,12 @@ function reservationCard(reservation) {
                 upcoming
                     ? `
                         <div class="row">
+
                             ${button(
                                 "Modify booking",
                                 "edit:" + reservation.id,
-                                "secondary"
+                                "secondary",
+                                hasStarted
                             )}
 
                             ${button(
@@ -1946,13 +2496,20 @@ function reservationCard(reservation) {
                                 "cancel:" + reservation.id,
                                 "quiet danger"
                             )}
+
                         </div>
                     `
                     : ""
             }
+
         </section>
     `;
 }
+
+
+// ==========================================
+// MY RESERVATIONS PAGE
+// ==========================================
 
 function reservationsPage() {
     const upcoming = reservations.filter(
@@ -1973,15 +2530,22 @@ function reservationsPage() {
         dateTime(b.date, b.start)
     );
 
+    if (reservationTab === "history") {
+        items.reverse();
+    }
+
     return `
         ${pageTitle(
             "My reservations",
-            "Manage your upcoming sessions."
+            "Manage your sessions at TEC 1 and TEC 2."
         )}
 
         <div class="grid">
+
             <div>
+
                 <div class="tabs">
+
                     <button
                         data-action="tab:upcoming"
                         class="${
@@ -2003,14 +2567,17 @@ function reservationsPage() {
                     >
                         History (${history.length})
                     </button>
+
                 </div>
 
                 <div class="stack">
+
                     ${
                         items.length
                             ? items.map(reservationCard).join("")
                             : `
                                 <div class="card empty">
+
                                     ${icon("calendar", 35)}
 
                                     <h3>
@@ -2026,23 +2593,35 @@ function reservationsPage() {
                                         "nav:find",
                                         "secondary"
                                     )}
+
                                 </div>
                             `
                     }
+
                 </div>
+
             </div>
 
             <section class="card">
+
                 <div class="row section-head">
+
                     <div>
+
                         <h2>Reminders</h2>
-                        <p>15 minutes before your session</p>
+
+                        <p>
+                            15 minutes before your session
+                        </p>
+
                     </div>
 
                     ${icon("bell", 23)}
+
                 </div>
 
                 <label class="switch">
+
                     <input
                         id="reminder"
                         type="checkbox"
@@ -2050,6 +2629,7 @@ function reservationsPage() {
                     >
 
                     Enable email reminders
+
                 </label>
 
                 <p
@@ -2060,16 +2640,25 @@ function reservationsPage() {
                 </p>
 
                 <div style="margin-top:20px">
+
                     ${button(
                         "Reset demo data",
                         "reset",
                         "quiet danger"
                     )}
+
                 </div>
+
             </section>
+
         </div>
     `;
 }
+
+
+// ==========================================
+// MODIFY AND CANCEL RESERVATIONS
+// ==========================================
 
 function editReservation(id) {
     const reservation = reservations.find(
@@ -2078,7 +2667,11 @@ function editReservation(id) {
 
     if (
         !reservation ||
-        !upcomingReservation(reservation)
+        !upcomingReservation(reservation) ||
+        dateTime(
+            reservation.date,
+            reservation.start
+        ) <= Date.now()
     ) {
         return;
     }
@@ -2086,6 +2679,7 @@ function editReservation(id) {
     selected = reservation.pc;
     bookingDate = reservation.date;
     bookingStart = reservation.start;
+
     duration = reservation.duration;
     editing = reservation.id;
 
@@ -2147,15 +2741,19 @@ function render() {
         ${header()}
 
         <main class="shell">
+
             ${currentPage()}
 
             <footer class="footer">
+
                 <span>TEC Café · CSE 170</span>
 
                 <span>
-                    Interactive prototype · Version 3
+                    Interactive prototype · Version 4
                 </span>
+
             </footer>
+
         </main>
     `;
 }
@@ -2168,6 +2766,7 @@ function render() {
 app.addEventListener("input", event => {
     if (event.target.id === "search") {
         searchQuery = event.target.value;
+
         refreshMap();
     }
 });
@@ -2181,6 +2780,7 @@ app.addEventListener("change", event => {
     const target = event.target;
 
     switch (target.id) {
+
         case "status-filter":
             statusFilter = target.value;
             refreshMap();
@@ -2232,6 +2832,7 @@ app.addEventListener("click", event => {
         target.dataset.action.split(":");
 
     switch (action) {
+
         case "signin":
             signedIn = true;
             saveStorage();
@@ -2254,12 +2855,13 @@ app.addEventListener("click", event => {
 
                 go(value);
             }
+
             break;
 
         case "refresh":
-            refreshMap();
+            render();
             updateClock();
-            showToast("Availability refreshed.");
+            showToast("Both café locations refreshed.");
             break;
 
         case "clear":
@@ -2295,6 +2897,7 @@ app.addEventListener("click", event => {
                 detailDate,
                 30
             );
+
             break;
 
         case "timeline-start":
@@ -2304,7 +2907,13 @@ app.addEventListener("click", event => {
             break;
 
         case "bookpc":
-            bookAt(selected, null, detailDate, 60);
+            bookAt(
+                selected,
+                null,
+                detailDate,
+                60
+            );
+
             break;
 
         case "month":
@@ -2369,13 +2978,14 @@ app.addEventListener("click", event => {
 
                 showToast("Demo data reset.");
             }
+
             break;
     }
 });
 
 
 // ==========================================
-// LIVE CLOCK AND STATUS REFRESH
+// LIVE CLOCK
 // ==========================================
 
 function updateClock() {
@@ -2383,16 +2993,55 @@ function updateClock() {
         .forEach(element => {
             element.textContent = clockText();
         });
+
+    document.querySelectorAll("[data-hours]")
+        .forEach(element => {
+            element.textContent =
+                "Demo v4 · " +
+                (
+                    isOpen()
+                        ? "Open until 8 PM"
+                        : "Currently closed"
+                );
+        });
 }
 
 setInterval(updateClock, 1000);
 
+
+// ==========================================
+// AUTOMATIC STATUS REFRESH
+// ==========================================
+
+let previousOpenStatus = isOpen();
+
 setInterval(() => {
+    const focused = document.activeElement;
+
+    const usingControl =
+        focused &&
+        ["INPUT", "SELECT", "BUTTON"]
+            .includes(focused.tagName);
+
+    const openStatusChanged =
+        previousOpenStatus !== isOpen();
+
     if (page === "find") {
-        refreshMap();
+        // Refresh both locations, but preserve focus
+        // while the user is navigating the maps.
+
+        if (openStatusChanged && !usingControl) {
+            render();
+            previousOpenStatus = isOpen();
+        } else if (
+            !focused ||
+            !focused.closest("#map")
+        ) {
+            refreshMap();
+        }
     }
 
-    if (page === "details") {
+    if (page === "details" && !usingControl) {
         if (detailDate < today()) {
             detailDate = today();
         }
@@ -2400,21 +3049,27 @@ setInterval(() => {
         render();
     }
 
-    if (page === "book") {
-        // Avoid interrupting a user operating a
-        // booking dropdown or another input.
+    if (page === "book" && !usingControl) {
+        // Do not interrupt the user while
+        // operating a form control.
 
-        const focused = document.activeElement;
+        if (!slotOK(
+            selectedPC(),
+            bookingDate,
+            bookingStart,
+            duration,
+            editing
+        )) {
+            bookingStart = null;
 
-        if (
-            focused &&
-            ["INPUT", "SELECT", "BUTTON"]
-                .includes(focused.tagName)
-        ) {
-            return;
+            error =
+                "Select a currently available time.";
         }
 
-        chooseValidStart();
+        render();
+    }
+
+    if (page === "reservations" && !usingControl) {
         render();
     }
 }, 30000);
