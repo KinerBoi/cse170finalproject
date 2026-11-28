@@ -27,3 +27,14 @@ Place `index.html`, `styles.css`, `app.js`, and this README in the repository ro
 ## Scope
 
 This is a simulated class prototype, not an official UC San Diego service. Sample availability, workstation features other than the demonstrated TEC-12, and 8 AM–8 PM booking hours are illustrative. Reservations and reminder preferences are stored locally in the browser; there is no authentication server, real-time availability feed, email delivery or shared booking database. No actual university credentials are needed. Cancellation and demo reset are added demonstration conveniences.
+
+## Update 2 — daily scheduling and games
+
+- All six computers can be booked for any free future session, regardless of their current physical-use status.
+- Reservations use the current device clock converted to `America/Los_Angeles` (PST/PDT). The displayed clock and current occupancy update automatically; the booking handler checks time and overlaps again before saving. This is not an independently verified satellite/network clock.
+- Daily 30-minute schedule blocks cover 8 AM–8 PM Pacific. Green is free, gold is booked, red is physically in use now, and gray is elapsed time. Select another day or tap a free block to book.
+- Demo in-person check-in allows a student at an idle station (including one with an active unclaimed reservation) to simulate physical use for up to 30 minutes, without extending beyond the current booking or next scheduled session. It changes the status to occupied but does not erase the reservation.
+- Sample daily schedules repeat for demonstration. Existing local reservations take precedence over conflicting sample blocks. Game titles and physical occupancy are simulated, not a verified TEC Café inventory or live computer telemetry.
+- Game libraries are shown on workstation details and searchable from Find.
+
+For a daytime walkthrough, TEC-11 and TEC-15 have sample checked-in sessions during their morning blocks, and TEC-13 has a sample reservation with no check-in. Outside demo hours, no computer is marked occupied merely to create a visual example. Future booked slots remain visible in the daily schedule.
