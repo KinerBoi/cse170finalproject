@@ -8,7 +8,14 @@
 const app = document.querySelector("#app");
 const toast = document.querySelector("#toast");
 
-const STORAGE_KEY = "tec-cafe-v1";
+const DEMO_MODE = new URLSearchParams(
+    window.location.search
+).get("demo") === "1";
+
+const STORAGE_KEY = DEMO_MODE
+    ? "tec-cafe-demonstration"
+    : "tec-cafe-v1";
+
 const TIME_ZONE = "America/Los_Angeles";
 
 const OPEN = 8 * 60;
@@ -106,7 +113,6 @@ const cafes = [
         name: "TEC 1",
         waitlist: 2
     },
-
     {
         id: "tec2",
         name: "TEC 2",
@@ -116,11 +122,14 @@ const cafes = [
 
 
 // ==========================================
-// TEC 1 COMPUTERS
+// TEC 1 AND TEC 2 COMPUTERS
 // ==========================================
 
-// All schedules and game libraries are simulated.
-// Time blocks use minutes after midnight.
+// All computer data is simulated.
+//
+// Schedule blocks use minutes after midnight.
+// checkedIn: true means physically in use
+// during the scheduled session.
 
 const computers = [
     {
@@ -351,8 +360,191 @@ const computers = [
 
 
 // ==========================================
+// PACIFIC TIME AND DEMONSTRATION CLOCK
+// ==========================================
+
+const pacificFormatter = new Intl.DateTimeFormat(
+    "en-US",
+    {
+        timeZone: TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+    }
+);
+
+function pacificParts(timestamp) {
+    return Object.fromEntries(
+        pacificFormatter
+            .formatToParts(new Date(timestamp))
+            .filter(part => part.type !== "literal")
+            .map(part => [
+                part.type,
+                Number(part.value)
+            ])
+    );
+}
+
+function partsToDate(parts) {
+    return [
+        parts.year,
+        String(parts.month).padStart(2, "0"),
+        String(parts.day).padStart(2, "0")
+    ].join("-");
+}
+
+// Convert Pacific wall-clock time to an
+// absolute timestamp, accounting for DST.
+
+function dateTime(date, minutes) {
+    const [year, month, day] =
+        date.split("-").map(Number);
+
+    const target = Date.UTC(
+        year,
+        month - 1,
+        day,
+        0,
+        minutes
+    );
+
+    let guess = target;
+
+    for (let i = 0; i < 3; i++) {
+        const p = pacificParts(guess);
+
+        const represented = Date.UTC(
+            p.year,
+            p.month - 1,
+            p.day,
+            p.hour,
+            p.minute,
+            p.second
+        );
+
+        guess += target - represented;
+    }
+
+    return guess;
+}
+
+// Normal mode uses the actual device clock.
+//
+// Demonstration mode starts at 9:15 AM Pacific
+// on today's date and progresses normally.
+
+const realStartedAt = Date.now();
+
+const demoDate = partsToDate(
+    pacificParts(realStartedAt)
+);
+
+const demoAnchor = dateTime(
+    demoDate,
+    9 * 60 + 15
+);
+
+function appNow() {
+    if (!DEMO_MODE) {
+        return Date.now();
+    }
+
+    return demoAnchor +
+        (Date.now() - realStartedAt);
+}
+
+function today() {
+    return partsToDate(
+        pacificParts(appNow())
+    );
+}
+
+function currentMinute() {
+    const p = pacificParts(appNow());
+
+    return (
+        p.hour * 60 +
+        p.minute +
+        p.second / 60
+    );
+}
+
+function shiftDate(date, amount) {
+    const value = new Date(date + "T12:00:00Z");
+
+    value.setUTCDate(
+        value.getUTCDate() + amount
+    );
+
+    return value.toISOString().slice(0, 10);
+}
+
+function dateLabel(date) {
+    return new Date(
+        date + "T12:00:00Z"
+    ).toLocaleDateString("en-US", {
+        timeZone: "UTC",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+function timeLabel(minutes) {
+    const hour = Math.floor(minutes / 60);
+    const minute = Math.floor(minutes % 60);
+
+    return (
+        (hour % 12 || 12) +
+        ":" +
+        String(minute).padStart(2, "0") +
+        (hour >= 12 ? " PM" : " AM")
+    );
+}
+
+function clockText() {
+    const formatted = new Date(
+        appNow()
+    ).toLocaleString("en-US", {
+        timeZone: TIME_ZONE,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short"
+    });
+
+    return DEMO_MODE
+        ? "Simulated · " + formatted
+        : formatted;
+}
+
+function isOpen() {
+    const minute = currentMinute();
+
+    return minute >= OPEN && minute < CLOSE;
+}
+
+function allTimes() {
+    return Array.from(
+        { length: (CLOSE - OPEN) / 30 },
+        (_, i) => OPEN + i * 30
+    );
+}
+
+
+// ==========================================
 // LOCAL STORAGE
 // ==========================================
+
+// Presentation and normal modes have separate
+// reservations and walk-in data.
 
 function loadStorage() {
     try {
@@ -397,157 +589,13 @@ function saveStorage() {
 
 
 // ==========================================
-// PACIFIC TIME
-// ==========================================
-
-const pacificFormatter = new Intl.DateTimeFormat(
-    "en-US",
-    {
-        timeZone: TIME_ZONE,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23"
-    }
-);
-
-function pacificParts(timestamp = Date.now()) {
-    return Object.fromEntries(
-        pacificFormatter
-            .formatToParts(new Date(timestamp))
-            .filter(part => part.type !== "literal")
-            .map(part => [
-                part.type,
-                Number(part.value)
-            ])
-    );
-}
-
-function today() {
-    const p = pacificParts();
-
-    return [
-        p.year,
-        String(p.month).padStart(2, "0"),
-        String(p.day).padStart(2, "0")
-    ].join("-");
-}
-
-function currentMinute() {
-    const p = pacificParts();
-
-    return (
-        p.hour * 60 +
-        p.minute +
-        p.second / 60
-    );
-}
-
-function shiftDate(date, amount) {
-    const value = new Date(date + "T12:00:00Z");
-
-    value.setUTCDate(
-        value.getUTCDate() + amount
-    );
-
-    return value.toISOString().slice(0, 10);
-}
-
-function dateLabel(date) {
-    return new Date(
-        date + "T12:00:00Z"
-    ).toLocaleDateString("en-US", {
-        timeZone: "UTC",
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-    });
-}
-
-function timeLabel(minutes) {
-    const hour = Math.floor(minutes / 60);
-    const minute = Math.floor(minutes % 60);
-
-    return (
-        (hour % 12 || 12) +
-        ":" +
-        String(minute).padStart(2, "0") +
-        (hour >= 12 ? " PM" : " AM")
-    );
-}
-
-function clockText() {
-    return new Date().toLocaleString("en-US", {
-        timeZone: TIME_ZONE,
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short"
-    });
-}
-
-// Convert Pacific wall-clock time into an
-// absolute timestamp, including daylight saving.
-
-function dateTime(date, minutes) {
-    const [year, month, day] =
-        date.split("-").map(Number);
-
-    const target = Date.UTC(
-        year,
-        month - 1,
-        day,
-        0,
-        minutes
-    );
-
-    let guess = target;
-
-    for (let i = 0; i < 3; i++) {
-        const p = pacificParts(guess);
-
-        const represented = Date.UTC(
-            p.year,
-            p.month - 1,
-            p.day,
-            p.hour,
-            p.minute,
-            p.second
-        );
-
-        guess += target - represented;
-    }
-
-    return guess;
-}
-
-function isOpen() {
-    const minute = currentMinute();
-
-    return minute >= OPEN && minute < CLOSE;
-}
-
-function allTimes() {
-    return Array.from(
-        { length: (CLOSE - OPEN) / 30 },
-        (_, i) => OPEN + i * 30
-    );
-}
-
-
-// ==========================================
 // APPLICATION STATE
 // ==========================================
 
 let page = signedIn ? "find" : "login";
 
 let selected = "TEC-12";
+
 let searchQuery = "";
 let statusFilter = "all";
 
@@ -592,11 +640,11 @@ function upcomingReservation(reservation) {
         dateTime(
             reservation.date,
             reservation.start + reservation.duration
-        ) > Date.now();
+        ) > appNow();
 }
 
 function blocksFor(computer, date, exclude = null) {
-    // Example schedules repeat each day.
+    // Sample schedules repeat every day.
 
     const sampleBlocks = computer.blocks.map(
         block => ({
@@ -665,7 +713,7 @@ function currentStatus(computer) {
         return "occupied";
     }
 
-    // Reserved means booked, but not
+    // Reserved means booked but not
     // physically in use.
 
     if (currentBlocks.length > 0) {
@@ -697,12 +745,14 @@ function slotOK(
         return false;
     }
 
-    if (dateTime(date, start) <= Date.now()) {
+    // Reject times that have already passed.
+
+    if (dateTime(date, start) <= appNow()) {
         return false;
     }
 
-    // Future reservations are allowed on any PC.
-    // Only overlapping schedules are blocked.
+    // Occupied and reserved computers may still
+    // be booked for future, non-overlapping times.
 
     return !blocksFor(
         computer,
@@ -775,9 +825,8 @@ function walkIn(computer) {
         block => block.start > now
     );
 
-    // Walk-ins receive priority when a computer
-    // is physically idle. The simulated session
-    // is limited to the next reservation boundary.
+    // Walk-ins receive priority whenever a
+    // computer is physically idle.
 
     const end = Math.min(
         now + 30,
@@ -935,6 +984,18 @@ function logo() {
     `;
 }
 
+function hoursText() {
+    return (
+        (DEMO_MODE ? "Presentation mode" : "Live clock") +
+        " · " +
+        (
+            isOpen()
+                ? "Open until 8 PM"
+                : "Currently closed"
+        )
+    );
+}
+
 function pageTitle(title, description) {
     return `
         <div class="pagehead">
@@ -949,22 +1010,34 @@ function pageTitle(title, description) {
             </div>
 
             <div class="live-meta">
-
                 <span class="live-clock" data-clock>
                     ${clockText()}
                 </span>
 
                 <span class="tag" data-hours>
-                    Demo v4 ·
-                    ${
-                        isOpen()
-                            ? "Open until 8 PM"
-                            : "Currently closed"
-                    }
+                    ${hoursText()}
                 </span>
-
             </div>
 
+        </div>
+    `;
+}
+
+function demoBanner() {
+    if (!DEMO_MODE) {
+        return "";
+    }
+
+    return `
+        <div class="demo-banner">
+            <div>
+                <strong>Presentation mode</strong>
+                · Simulated daytime activity
+            </div>
+
+            <a href="?v=5">
+                Use current time
+            </a>
         </div>
     `;
 }
@@ -1104,6 +1177,34 @@ function loginPage() {
                         No real UCSD credentials required.
                     </p>
 
+                    <div style="margin-top:12px">
+                        <a
+                            class="btn secondary wide"
+                            href="${
+                                DEMO_MODE
+                                    ? "?v=5"
+                                    : "?demo=1&v=5"
+                            }"
+                        >
+                            ${
+                                DEMO_MODE
+                                    ? "Switch to current time"
+                                    : "Launch presentation mode"
+                            }
+                        </a>
+                    </div>
+
+                    ${
+                        DEMO_MODE
+                            ? `
+                                <p class="fine">
+                                    Simulated time starts
+                                    at 9:15 AM Pacific.
+                                </p>
+                            `
+                            : ""
+                    }
+
                 </div>
 
             </section>
@@ -1171,23 +1272,22 @@ function cafeComputers(cafe) {
 function cafeStats(cafe) {
     const stations = cafeComputers(cafe);
 
-    const available = stations.filter(
-        computer =>
-            currentStatus(computer) === "available"
+    const statuses = stations.map(currentStatus);
+
+    const available = statuses.filter(
+        status => status === "available"
     ).length;
 
-    const occupied = stations.filter(
-        computer =>
-            currentStatus(computer) === "occupied"
+    const occupied = statuses.filter(
+        status => status === "occupied"
     ).length;
 
-    const reserved = stations.filter(
-        computer =>
-            currentStatus(computer) === "reserved"
+    const reserved = statuses.filter(
+        status => status === "reserved"
     ).length;
 
-    // Only physical computer usage counts
-    // toward the occupancy percentage.
+    // Occupancy measures physical usage,
+    // rather than the number of reservations.
 
     const occupancy = stations.length
         ? Math.round(
@@ -1201,8 +1301,6 @@ function cafeStats(cafe) {
         reserved,
         occupancy,
         total: stations.length,
-
-        // Simulated waitlist count.
 
         waitlist: isOpen() ? cafe.waitlist : 0
     };
@@ -1279,7 +1377,7 @@ function cafeMetrics(cafe) {
 
             <span class="available">
                 <i></i>
-                ${stats.available} idle / unreserved
+                ${stats.available} available
             </span>
 
             <span class="occupied">
@@ -1355,11 +1453,8 @@ function floorMap(cafe) {
             </div>
 
             <div class="floor-bottom">
-
                 <span>↑ Entrance</span>
-
                 <span>Café counter</span>
-
             </div>
 
         </div>
@@ -1428,6 +1523,8 @@ function findPage() {
             "Explore both TEC Café locations."
         )}
 
+        ${demoBanner()}
+
         <section class="card dashboard-toolbar">
 
             <div class="filters">
@@ -1465,6 +1562,19 @@ function findPage() {
 
             <div class="toolbar-actions">
 
+                ${
+                    !DEMO_MODE
+                        ? `
+                            <a
+                                class="btn quiet"
+                                href="?demo=1&v=5"
+                            >
+                                Presentation mode
+                            </a>
+                        `
+                        : ""
+                }
+
                 ${button(
                     "Clear filters",
                     "clear",
@@ -1481,40 +1591,48 @@ function findPage() {
 
         </section>
 
-        ${
-            !isOpen()
-                ? `
-                    <div class="note" style="margin-bottom:18px">
-
-                        ${icon("clock", 18)}
-
-                        Both cafés are currently closed.
-                        Future reservations are still available.
-
-                    </div>
-                `
-                : ""
-        }
+        <div id="closed-notice">
+            ${closedNotice()}
+        </div>
 
         <div class="cafe-grid" id="map">
-
             ${cafesHTML()}
-
         </div>
 
         <div class="dashboard-legend">
-
             ${mapLegend()}
-
         </div>
     `;
+}
+
+function closedNotice() {
+    return !isOpen()
+        ? `
+            <div class="note" style="margin-bottom:18px">
+
+                ${icon("clock", 18)}
+
+                Both cafés are currently closed.
+                Future reservations are still available.
+
+            </div>
+        `
+        : "";
 }
 
 function refreshMap() {
     const map = document.querySelector("#map");
 
+    const notice = document.querySelector(
+        "#closed-notice"
+    );
+
     if (map) {
         map.innerHTML = cafesHTML();
+    }
+
+    if (notice) {
+        notice.innerHTML = closedNotice();
     }
 }
 
@@ -1576,7 +1694,7 @@ function timeline(
                 );
 
                 const past =
-                    dateTime(date, end) <= Date.now();
+                    dateTime(date, end) <= appNow();
 
                 const nowSlot =
                     date === today() &&
@@ -1597,14 +1715,17 @@ function timeline(
                 if (past) {
                     status = "elapsed";
                     label = "Past";
+
                 } else if (physicallyOccupied) {
                     status = "occupied";
                     label = "In use";
+
                 } else if (overlapping.length) {
                     status = "reserved";
                     label = "Booked";
+
                 } else if (
-                    dateTime(date, start) <= Date.now()
+                    dateTime(date, start) <= appNow()
                 ) {
                     status = "elapsed";
                     label = "Started";
@@ -1698,6 +1819,7 @@ function detailsPage() {
             "end-walkin",
             "secondary wide"
         );
+
     } else if (
         isOpen() &&
         status !== "occupied"
@@ -1781,11 +1903,8 @@ function detailsPage() {
                         ${icon("pin", 18)}
 
                         <div>
-
                             <strong>Where to find it</strong>
-
                             <p>${computer.location}</p>
-
                         </div>
 
                     </div>
@@ -2045,7 +2164,6 @@ function reservationSummary(
 
         [
             "Time",
-
             valid
                 ? timeLabel(start) + " – " +
                     timeLabel(start + length)
@@ -2148,9 +2266,7 @@ function bookingPage() {
                         Workstation
 
                         <select id="computer">
-
                             ${computerOptions()}
-
                         </select>
 
                     </label>
@@ -2174,13 +2290,27 @@ function bookingPage() {
 
                                 ${
                                     times.length
-                                        ? options(
-                                            times.map(time => [
-                                                time,
-                                                timeLabel(time)
-                                            ]),
-                                            bookingStart
-                                        )
+                                        ? `
+                                            <option
+                                                value=""
+                                                ${
+                                                    bookingStart === null
+                                                        ? "selected"
+                                                        : ""
+                                                }
+                                                disabled
+                                            >
+                                                Select a time
+                                            </option>
+
+                                            ${options(
+                                                times.map(time => [
+                                                    time,
+                                                    timeLabel(time)
+                                                ]),
+                                                bookingStart
+                                            )}
+                                        `
                                         : `
                                             <option>
                                                 No free times
@@ -2320,7 +2450,7 @@ function confirmReservation() {
             "That time is no longer available. " +
             "Please select another session.";
 
-        chooseValidStart();
+        bookingStart = null;
         render();
 
         return;
@@ -2436,7 +2566,7 @@ function reservationCard(reservation) {
         dateTime(
             reservation.date,
             reservation.start
-        ) <= Date.now();
+        ) <= appNow();
 
     const status = upcoming
         ? hasStarted
@@ -2607,13 +2737,11 @@ function reservationsPage() {
                 <div class="row section-head">
 
                     <div>
-
                         <h2>Reminders</h2>
 
                         <p>
                             15 minutes before your session
                         </p>
-
                     </div>
 
                     ${icon("bell", 23)}
@@ -2671,7 +2799,7 @@ function editReservation(id) {
         dateTime(
             reservation.date,
             reservation.start
-        ) <= Date.now()
+        ) <= appNow()
     ) {
         return;
     }
@@ -2748,8 +2876,20 @@ function render() {
 
                 <span>TEC Café · CSE 170</span>
 
+                <a href="${
+                    DEMO_MODE
+                        ? "?v=5"
+                        : "?demo=1&v=5"
+                }">
+                    ${
+                        DEMO_MODE
+                            ? "Switch to current time"
+                            : "Presentation mode"
+                    }
+                </a>
+
                 <span>
-                    Interactive prototype · Version 4
+                    Interactive prototype · Version 5
                 </span>
 
             </footer>
@@ -2794,7 +2934,10 @@ app.addEventListener("change", event => {
             break;
 
         case "start-time":
-            bookingStart = Number(target.value);
+            bookingStart = target.value
+                ? Number(target.value)
+                : null;
+
             error = "";
             render();
             break;
@@ -2859,7 +3002,7 @@ app.addEventListener("click", event => {
             break;
 
         case "refresh":
-            render();
+            refreshMap();
             updateClock();
             showToast("Both café locations refreshed.");
             break;
@@ -2970,6 +3113,8 @@ app.addEventListener("click", event => {
                 reservations = [];
                 walkins = [];
                 reminder = true;
+                receipt = null;
+                editing = null;
                 reservationTab = "upcoming";
 
                 saveStorage();
@@ -2996,13 +3141,7 @@ function updateClock() {
 
     document.querySelectorAll("[data-hours]")
         .forEach(element => {
-            element.textContent =
-                "Demo v4 · " +
-                (
-                    isOpen()
-                        ? "Open until 8 PM"
-                        : "Currently closed"
-                );
+            element.textContent = hoursText();
         });
 }
 
@@ -3013,8 +3152,6 @@ setInterval(updateClock, 1000);
 // AUTOMATIC STATUS REFRESH
 // ==========================================
 
-let previousOpenStatus = isOpen();
-
 setInterval(() => {
     const focused = document.activeElement;
 
@@ -3023,17 +3160,12 @@ setInterval(() => {
         ["INPUT", "SELECT", "BUTTON"]
             .includes(focused.tagName);
 
-    const openStatusChanged =
-        previousOpenStatus !== isOpen();
-
     if (page === "find") {
-        // Refresh both locations, but preserve focus
-        // while the user is navigating the maps.
 
-        if (openStatusChanged && !usingControl) {
-            render();
-            previousOpenStatus = isOpen();
-        } else if (
+        // Refresh both café maps without
+        // replacing the search input.
+
+        if (
             !focused ||
             !focused.closest("#map")
         ) {
@@ -3042,6 +3174,7 @@ setInterval(() => {
     }
 
     if (page === "details" && !usingControl) {
+
         if (detailDate < today()) {
             detailDate = today();
         }
@@ -3050,16 +3183,17 @@ setInterval(() => {
     }
 
     if (page === "book" && !usingControl) {
-        // Do not interrupt the user while
-        // operating a form control.
 
-        if (!slotOK(
-            selectedPC(),
-            bookingDate,
-            bookingStart,
-            duration,
-            editing
-        )) {
+        if (
+            bookingStart !== null &&
+            !slotOK(
+                selectedPC(),
+                bookingDate,
+                bookingStart,
+                duration,
+                editing
+            )
+        ) {
             bookingStart = null;
 
             error =
@@ -3072,6 +3206,7 @@ setInterval(() => {
     if (page === "reservations" && !usingControl) {
         render();
     }
+
 }, 30000);
 
 

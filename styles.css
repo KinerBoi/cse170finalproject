@@ -76,7 +76,8 @@ button:disabled {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+a:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
 }
@@ -103,11 +104,11 @@ select:focus-visible {
    ========================================== */
 
 .header {
-    background: var(--header);
-    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 20;
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
 }
 
 .header-inner {
@@ -252,7 +253,8 @@ select:focus-visible {
 
 .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1fr)
+        minmax(0, 1.15fr);
     gap: 18px;
     align-items: start;
 }
@@ -282,12 +284,22 @@ select:focus-visible {
 .footer {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 30px;
     padding: 18px 0;
     border-top: 1px solid var(--border);
     color: var(--muted);
     font-size: 11px;
+}
+
+.footer a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
 }
 
 
@@ -305,6 +317,7 @@ select:focus-visible {
     border: 1px solid transparent;
     border-radius: 10px;
     font-weight: 700;
+    text-decoration: none;
     transition: background 150ms, transform 150ms;
 }
 
@@ -449,7 +462,7 @@ input::placeholder {
 
 
 /* ==========================================
-   DUAL TEC CAFE DASHBOARD
+   DUAL CAFE DASHBOARD
    ========================================== */
 
 .cafe-grid {
@@ -553,6 +566,9 @@ input::placeholder {
 }
 
 .waitlist-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-top: 9px;
     color: var(--muted);
     font-size: 12px;
@@ -697,7 +713,7 @@ input::placeholder {
 
 
 /* ==========================================
-   SHARED SEARCH TOOLBAR
+   SEARCH AND DEMONSTRATION TOOLBAR
    ========================================== */
 
 .dashboard-toolbar {
@@ -709,6 +725,7 @@ input::placeholder {
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
 }
@@ -717,6 +734,30 @@ input::placeholder {
     display: flex;
     justify-content: center;
     margin-top: 6px;
+}
+
+.demo-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border: 1px solid #625134;
+    border-radius: 12px;
+    background: #30291e;
+    color: var(--gold);
+    font-size: 12px;
+}
+
+.demo-banner strong {
+    font-size: 13px;
+}
+
+.demo-banner a {
+    color: var(--gold);
+    font-weight: 700;
 }
 
 

@@ -11,6 +11,20 @@ at both TEC Café locations.
 
 https://kinerboi.github.io/cse170finalproject/
 
+## Presentation Mode
+
+https://kinerboi.github.io/cse170finalproject/?demo=1
+
+Presentation mode simulates daytime activity
+starting at 9:15 AM Pacific.
+
+This allows occupied, reserved, and available
+computers to be demonstrated regardless of
+the actual time of day.
+
+Normal mode uses the current device clock
+converted to Pacific time.
+
 ## Features
 
 ### Dual Café Dashboard
@@ -45,6 +59,14 @@ https://kinerboi.github.io/cse170finalproject/
 - Simulated in-person check-in
 - Walk-in priority for idle computers
 - Automatic occupancy updates
+
+### Demonstration Mode
+
+- Simulated 9:15 AM starting time
+- Occupied and reserved example computers
+- Independent demonstration reservations
+- Separate local storage
+- Switch between normal and presentation modes
 
 ### Additional Features
 
