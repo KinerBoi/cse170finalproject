@@ -16,7 +16,7 @@ https://kinerboi.github.io/cse170finalproject/
 https://kinerboi.github.io/cse170finalproject/?demo=1
 
 Presentation mode simulates daytime activity
-starting at 9:15 AM Pacific.
+starting at 2:15 PM Pacific.
 
 This allows occupied, reserved, and available
 computers to be demonstrated regardless of
@@ -62,7 +62,7 @@ converted to Pacific time.
 
 ### Demonstration Mode
 
-- Simulated 9:15 AM starting time
+- Simulated 2:15 PM starting time
 - Occupied and reserved example computers
 - Independent demonstration reservations
 - Separate local storage
@@ -100,3 +100,16 @@ Open index.html in a browser or use VS Code
 Live Server.
 
 No additional dependencies are required.
+
+## Version 6
+
+- Presentation mode is enabled by default.
+- Simulated time starts at 2:15 PM Pacific.
+- Standard operating hours are 1 PM to 10 PM.
+- Published Fall 2026 holiday exceptions are supported.
+- Reservations cannot extend beyond closing time.
+- Normal mode is accessible using ?demo=0.
+- Operating hours are not synchronized with UCSD live systems.
+
+Official facility hours:
+https://recreation.ucsd.edu/facilities/

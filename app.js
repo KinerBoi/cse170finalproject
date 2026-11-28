@@ -10,16 +10,16 @@ const toast = document.querySelector("#toast");
 
 const DEMO_MODE = new URLSearchParams(
     window.location.search
-).get("demo") === "1";
+).get("demo") !== "0";
 
 const STORAGE_KEY = DEMO_MODE
-    ? "tec-cafe-demonstration"
+    ? "tec-cafe-demonstration-v6"
     : "tec-cafe-v1";
 
 const TIME_ZONE = "America/Los_Angeles";
 
-const OPEN = 8 * 60;
-const CLOSE = 20 * 60;
+const OPEN = 13 * 60;
+const CLOSE = 22 * 60;
 
 const DURATIONS = [30, 60, 90, 120];
 
@@ -145,8 +145,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 600, checkedIn: true },
-            { start: 780, end: 870, checkedIn: false }
+            { start: 780, end: 900, checkedIn: true },
+            { start: 1080, end: 1170, checkedIn: false }
         ]
     },
 
@@ -164,8 +164,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 660, end: 720, checkedIn: false },
-            { start: 960, end: 1080, checkedIn: false }
+            { start: 960, end: 1020, checkedIn: false },
+            { start: 1200, end: 1260, checkedIn: false }
         ]
     },
 
@@ -182,8 +182,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 570, checkedIn: false },
-            { start: 840, end: 960, checkedIn: false }
+            { start: 780, end: 900, checkedIn: false },
+            { start: 1050, end: 1170, checkedIn: false }
         ]
     },
 
@@ -200,7 +200,7 @@ const computers = [
         ],
 
         blocks: [
-            { start: 720, end: 780, checkedIn: false }
+            { start: 1020, end: 1080, checkedIn: false }
         ]
     },
 
@@ -218,8 +218,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 630, checkedIn: true },
-            { start: 900, end: 1020, checkedIn: false }
+            { start: 780, end: 930, checkedIn: true },
+            { start: 1140, end: 1260, checkedIn: false }
         ]
     },
 
@@ -237,7 +237,7 @@ const computers = [
         ],
 
         blocks: [
-            { start: 840, end: 900, checkedIn: false }
+            { start: 1080, end: 1140, checkedIn: false }
         ]
     },
 
@@ -260,8 +260,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 660, checkedIn: true },
-            { start: 840, end: 960, checkedIn: false }
+            { start: 780, end: 960, checkedIn: true },
+            { start: 1080, end: 1200, checkedIn: false }
         ]
     },
 
@@ -279,8 +279,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 720, checkedIn: true },
-            { start: 960, end: 1080, checkedIn: false }
+            { start: 780, end: 990, checkedIn: true },
+            { start: 1200, end: 1320, checkedIn: false }
         ]
     },
 
@@ -297,7 +297,7 @@ const computers = [
         ],
 
         blocks: [
-            { start: 660, end: 780, checkedIn: false }
+            { start: 960, end: 1050, checkedIn: false }
         ]
     },
 
@@ -314,8 +314,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 600, checkedIn: false },
-            { start: 900, end: 1020, checkedIn: false }
+            { start: 780, end: 900, checkedIn: false },
+            { start: 1140, end: 1260, checkedIn: false }
         ]
     },
 
@@ -333,8 +333,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 690, checkedIn: true },
-            { start: 780, end: 900, checkedIn: false }
+            { start: 780, end: 930, checkedIn: true },
+            { start: 1020, end: 1110, checkedIn: false }
         ]
     },
 
@@ -352,8 +352,8 @@ const computers = [
         ],
 
         blocks: [
-            { start: 480, end: 630, checkedIn: true },
-            { start: 1020, end: 1140, checkedIn: false }
+            { start: 780, end: 960, checkedIn: true },
+            { start: 1200, end: 1290, checkedIn: false }
         ]
     }
 ];
@@ -434,7 +434,7 @@ function dateTime(date, minutes) {
 
 // Normal mode uses the actual device clock.
 //
-// Demonstration mode starts at 9:15 AM Pacific
+// Demonstration mode starts at 2:15 PM Pacific
 // on today's date and progresses normally.
 
 const realStartedAt = Date.now();
@@ -445,7 +445,7 @@ const demoDate = partsToDate(
 
 const demoAnchor = dateTime(
     demoDate,
-    9 * 60 + 15
+    14 * 60 + 15
 );
 
 function appNow() {
@@ -525,10 +525,79 @@ function clockText() {
         : formatted;
 }
 
-function isOpen() {
+function hoursFor(cafeId, date = today()) {
+    // Presentation mode always simulates
+    // regular operating hours.
+
+    if (DEMO_MODE) {
+        return {
+            open: OPEN,
+            close: CLOSE
+        };
+    }
+
+    // Published Fall 2026 special hours.
+
+    const exceptions = {
+        tec1: {
+            "2026-11-25": null,
+            "2026-11-26": null,
+            "2026-11-27": null,
+            "2026-11-28": null
+        },
+
+        tec2: {
+            "2026-11-21": {
+                open: 780,
+                close: 960
+            },
+
+            "2026-11-25": {
+                open: 780,
+                close: 1020
+            },
+
+            "2026-11-26": null,
+            "2026-11-27": null
+        }
+    };
+
+    const special = exceptions[cafeId] || {};
+
+    if (
+        Object.prototype.hasOwnProperty.call(
+            special,
+            date
+        )
+    ) {
+        return special[date];
+    }
+
+    return {
+        open: OPEN,
+        close: CLOSE
+    };
+}
+
+function isOpen(cafeId = null) {
+    if (cafeId === null) {
+        return cafes.some(
+            cafe => isOpen(cafe.id)
+        );
+    }
+
+    const hours = hoursFor(cafeId);
+
+    if (!hours) {
+        return false;
+    }
+
     const minute = currentMinute();
 
-    return minute >= OPEN && minute < CLOSE;
+    return (
+        minute >= hours.open &&
+        minute < hours.close
+    );
 }
 
 function allTimes() {
@@ -689,7 +758,7 @@ function blocksFor(computer, date, exclude = null) {
 }
 
 function currentStatus(computer) {
-    if (!isOpen()) {
+    if (!isOpen(computer.cafe)) {
         return "available";
     }
 
@@ -738,9 +807,12 @@ function slotOK(
         return false;
     }
 
+    const hours = hoursFor(computer.cafe, date);
+
     if (
-        start < OPEN ||
-        start + length > CLOSE
+        !hours ||
+        start < hours.open ||
+        start + length > hours.close
     ) {
         return false;
     }
@@ -800,7 +872,7 @@ function chooseValidStart() {
 // ==========================================
 
 function walkIn(computer) {
-    if (!isOpen()) {
+    if (!isOpen(computer.cafe)) {
         showToast("The café is currently closed.");
         return;
     }
@@ -830,7 +902,7 @@ function walkIn(computer) {
 
     const end = Math.min(
         now + 30,
-        CLOSE,
+        hoursFor(computer.cafe, date).close,
         ...currentBlocks.map(block => block.end),
         ...futureBlocks.map(block => block.start)
     );
@@ -990,7 +1062,7 @@ function hoursText() {
         " · " +
         (
             isOpen()
-                ? "Open until 8 PM"
+                ? "Open now"
                 : "Currently closed"
         )
     );
@@ -1035,7 +1107,7 @@ function demoBanner() {
                 · Simulated daytime activity
             </div>
 
-            <a href="?v=5">
+            <a href="?demo=0&v=6">
                 Use current time
             </a>
         </div>
@@ -1182,8 +1254,8 @@ function loginPage() {
                             class="btn secondary wide"
                             href="${
                                 DEMO_MODE
-                                    ? "?v=5"
-                                    : "?demo=1&v=5"
+                                    ? "?demo=0&v=6"
+                                    : "?demo=1&v=6"
                             }"
                         >
                             ${
@@ -1199,7 +1271,7 @@ function loginPage() {
                             ? `
                                 <p class="fine">
                                     Simulated time starts
-                                    at 9:15 AM Pacific.
+                                    at 2:15 PM Pacific.
                                 </p>
                             `
                             : ""
@@ -1302,7 +1374,7 @@ function cafeStats(cafe) {
         occupancy,
         total: stations.length,
 
-        waitlist: isOpen() ? cafe.waitlist : 0
+        waitlist: isOpen(cafe.id) ? cafe.waitlist : 0
     };
 }
 
@@ -1492,9 +1564,9 @@ function cafeCard(cafe) {
 
                 <span
                     class="cafe-open-status
-                    ${isOpen() ? "is-open" : ""}"
+                    ${isOpen(cafe.id) ? "is-open" : ""}"
                 >
-                    ${isOpen() ? "Open" : "Closed"}
+                    ${isOpen(cafe.id) ? "Open" : "Closed"}
                 </span>
 
             </div>
@@ -1567,7 +1639,7 @@ function findPage() {
                         ? `
                             <a
                                 class="btn quiet"
-                                href="?demo=1&v=5"
+                                href="?demo=1&v=6"
                             >
                                 Presentation mode
                             </a>
@@ -1712,7 +1784,16 @@ function timeline(
                 let status = "available";
                 let label = "Free";
 
-                if (past) {
+                const hours = hoursFor(computer.cafe, date);
+
+                if (
+                    !hours ||
+                    start < hours.open ||
+                    end > hours.close
+                ) {
+                    status = "elapsed";
+                    label = "Closed";
+                } else if (past) {
                     status = "elapsed";
                     label = "Past";
 
@@ -1821,7 +1902,7 @@ function detailsPage() {
         );
 
     } else if (
-        isOpen() &&
+        isOpen(computer.cafe) &&
         status !== "occupied"
     ) {
         walkinButton = button(
@@ -1868,7 +1949,7 @@ function detailsPage() {
                         style="margin-top:7px;font-size:12px"
                     >
                         ${
-                            isOpen()
+                            isOpen(computer.cafe)
                                 ? statusDescriptions[status]
                                 : "The café is closed. Future booking is available."
                         }
@@ -1959,7 +2040,7 @@ function detailsPage() {
 
                     <p>
                         Select a free time.
-                        8 AM – 8 PM Pacific.
+                        1 PM – 10 PM Pacific.
                     </p>
 
                 </div>
@@ -2878,8 +2959,8 @@ function render() {
 
                 <a href="${
                     DEMO_MODE
-                        ? "?v=5"
-                        : "?demo=1&v=5"
+                        ? "?demo=0&v=6"
+                        : "?demo=1&v=6"
                 }">
                     ${
                         DEMO_MODE
@@ -2889,7 +2970,7 @@ function render() {
                 </a>
 
                 <span>
-                    Interactive prototype · Version 5
+                    Interactive prototype · Version 6
                 </span>
 
             </footer>
