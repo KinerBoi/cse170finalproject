@@ -1,335 +1,2427 @@
-'use strict';
-const app = document.querySelector('#app'), toast = document.querySelector('#toast');
-const icons = { monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>', check: '<path d="m5 12 4 4L19 6"/>', arrow: '<path d="M5 12h14m-7-7 7 7-7 7"/>', back: '<path d="M19 12H5m7 7-7-7 7-7"/>', calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>', refresh: '<path d="M20 8a8 8 0 1 0 1 7M20 3v5h-5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>', search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>' };
-const icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
-// Example game libraries and daily schedule blocks, not verified café inventory.
+
+"use strict";
+
+// ==========================================
+// APPLICATION SETUP
+// ==========================================
+
+const app = document.querySelector("#app");
+const toast = document.querySelector("#toast");
+
+const STORAGE_KEY = "tec-cafe-v1";
+const TIME_ZONE = "America/Los_Angeles";
+
+const OPEN = 8 * 60;
+const CLOSE = 20 * 60;
+
+const DURATIONS = [30, 60, 90, 120];
+
+
+// ==========================================
+// ICONS
+// ==========================================
+
+const icons = {
+    monitor: `
+        <rect x="3" y="4" width="18" height="13" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
+    `,
+
+    pin: `
+        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+        <circle cx="12" cy="10" r="2.5"/>
+    `,
+
+    check: `<path d="m5 12 4 4L19 6"/>`,
+
+    arrow: `<path d="M5 12h14m-7-7 7 7-7 7"/>`,
+
+    back: `<path d="M19 12H5m7 7-7-7 7-7"/>`,
+
+    calendar: `
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M7 3v4m10-4v4M3 11h18"/>
+    `,
+
+    clock: `
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+    `,
+
+    search: `
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="m16 16 5 5"/>
+    `,
+
+    list: `
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>
+    `,
+
+    gamepad: `
+        <rect x="3" y="6" width="18" height="12" rx="5"/>
+        <path d="M7 12h4M9 10v4M16 10h.01M18 13h.01"/>
+    `,
+
+    refresh: `
+        <path d="M20 8a8 8 0 1 0 1 7M20 3v5h-5"/>
+    `,
+
+    bell: `
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+    `
+};
+
+function icon(name, size = 20) {
+    return `
+        <svg
+            width="${size}"
+            height="${size}"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            ${icons[name] || ""}
+        </svg>
+    `;
+}
+
+
+// ==========================================
+// SIMULATED COMPUTER DATA
+// ==========================================
+
+// Schedule blocks use minutes after midnight.
+// checkedIn: true means physically occupied
+// during that scheduled block.
+
 const computers = [
-    ['TEC-11', 'North wall, seat 1', 'Single monitor', ['Valorant', 'League of Legends', 'Overwatch 2'], [[480, 600, true], [780, 870, false]]],
-    ['TEC-12', 'North wall, seat 2', 'Dual monitors', ['Valorant', 'Counter-Strike 2', 'Minecraft', 'Rocket League'], [[660, 720, false], [960, 1080, false]]],
-    ['TEC-13', 'North wall, seat 3', 'Single monitor', ['League of Legends', 'Valorant', 'Teamfight Tactics'], [[480, 570, false], [840, 960, false]]],
-    ['TEC-14', 'South row, seat 1', 'Single monitor', ['Minecraft', 'Rocket League', 'Fortnite'], [[720, 780, false]]],
-    ['TEC-15', 'South row, seat 2', 'Dual monitors', ['Overwatch 2', 'Counter-Strike 2', 'Fortnite', 'Valorant'], [[480, 630, true], [900, 1020, false]]],
-    ['TEC-16', 'South row, seat 3', 'Dual monitors', ['Minecraft', 'League of Legends', 'Rocket League', 'Fortnite'], [[840, 900, false]]]
-].map(([id, location, displays, games, blocks]) => ({ id, location, displays, games, blocks, type: 'Windows desktop' }));
-const key = 'tec-cafe-v1';
-let saved = {};
-try {
-    saved = JSON.parse(localStorage.getItem(key)) || {};
+    {
+        id: "TEC-11",
+        location: "North wall, seat 1",
+        displays: "Single monitor",
+
+        games: [
+            "Valorant",
+            "League of Legends",
+            "Overwatch 2"
+        ],
+
+        blocks: [
+            { start: 480, end: 600, checkedIn: true },
+            { start: 780, end: 870, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-12",
+        location: "North wall, seat 2",
+        displays: "Dual monitors",
+
+        games: [
+            "Valorant",
+            "Counter-Strike 2",
+            "Minecraft",
+            "Rocket League"
+        ],
+
+        blocks: [
+            { start: 660, end: 720, checkedIn: false },
+            { start: 960, end: 1080, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-13",
+        location: "North wall, seat 3",
+        displays: "Single monitor",
+
+        games: [
+            "League of Legends",
+            "Valorant",
+            "Teamfight Tactics"
+        ],
+
+        blocks: [
+            { start: 480, end: 570, checkedIn: false },
+            { start: 840, end: 960, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-14",
+        location: "South row, seat 1",
+        displays: "Single monitor",
+
+        games: [
+            "Minecraft",
+            "Rocket League",
+            "Fortnite"
+        ],
+
+        blocks: [
+            { start: 720, end: 780, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-15",
+        location: "South row, seat 2",
+        displays: "Dual monitors",
+
+        games: [
+            "Overwatch 2",
+            "Counter-Strike 2",
+            "Fortnite",
+            "Valorant"
+        ],
+
+        blocks: [
+            { start: 480, end: 630, checkedIn: true },
+            { start: 900, end: 1020, checkedIn: false }
+        ]
+    },
+
+    {
+        id: "TEC-16",
+        location: "South row, seat 3",
+        displays: "Dual monitors",
+
+        games: [
+            "Minecraft",
+            "League of Legends",
+            "Rocket League",
+            "Fortnite"
+        ],
+
+        blocks: [
+            { start: 840, end: 900, checkedIn: false }
+        ]
+    }
+];
+
+
+// ==========================================
+// LOCAL STORAGE
+// ==========================================
+
+function loadStorage() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        ) || {};
+    } catch {
+        return {};
+    }
 }
-catch { }
-let walkins = Array.isArray(saved.walkins) ? saved.walkins : [];
-let reservations = Array.isArray(saved.reservations) ? saved.reservations : [], reminder = saved.reminder !== false, signed = !!saved.signed;
-function persist() { try {
-    localStorage.setItem(key, JSON.stringify({ reservations, walkins, reminder, signed }));
+
+const saved = loadStorage();
+
+let reservations = Array.isArray(saved.reservations)
+    ? saved.reservations
+    : [];
+
+let walkins = Array.isArray(saved.walkins)
+    ? saved.walkins
+    : [];
+
+let reminder = saved.reminder !== false;
+let signedIn = Boolean(saved.signed);
+
+function saveStorage() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+                reservations,
+                walkins,
+                reminder,
+                signed: signedIn
+            })
+        );
+    } catch {
+        // The prototype can still run without storage.
+    }
 }
-catch { } }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const OPEN = 480, CLOSE = 1200, ZONE = 'America/Los_Angeles';
-const clockFormat = new Intl.DateTimeFormat('en-US', {
-    timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-});
+
+
+// ==========================================
+// PACIFIC TIME
+// ==========================================
+
+const pacificFormatter = new Intl.DateTimeFormat(
+    "en-US",
+    {
+        timeZone: TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+    }
+);
+
 function pacificParts(timestamp = Date.now()) {
-    return Object.fromEntries(clockFormat.formatToParts(new Date(timestamp)).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]));
+    return Object.fromEntries(
+        pacificFormatter
+            .formatToParts(new Date(timestamp))
+            .filter(part => part.type !== "literal")
+            .map(part => [
+                part.type,
+                Number(part.value)
+            ])
+    );
 }
-const dateISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
 function today() {
     const p = pacificParts();
-    return p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
+
+    return [
+        p.year,
+        String(p.month).padStart(2, "0"),
+        String(p.day).padStart(2, "0")
+    ].join("-");
 }
-function shiftDate(d, n) {
-    const v = new Date(d + 'T12:00:00Z');
-    v.setUTCDate(v.getUTCDate() + n);
-    return v.toISOString().slice(0, 10);
+
+function currentMinute() {
+    const p = pacificParts();
+
+    return p.hour * 60 +
+        p.minute +
+        p.second / 60;
 }
-const dateLabel = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-const timeLabel = m => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m >= 720 ? 'PM' : 'AM'}`;
-// Convert café-local time to an absolute timestamp, including daylight saving.
-function dateTime(d, t) {
-    const [y, m, day] = d.split('-').map(Number);
-    const target = Date.UTC(y, m - 1, day, 0, t);
+
+function shiftDate(date, amount) {
+    const value = new Date(date + "T12:00:00Z");
+
+    value.setUTCDate(
+        value.getUTCDate() + amount
+    );
+
+    return value.toISOString().slice(0, 10);
+}
+
+function dateLabel(date) {
+    return new Date(
+        date + "T12:00:00Z"
+    ).toLocaleDateString("en-US", {
+        timeZone: "UTC",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+function timeLabel(minutes) {
+    const hour = Math.floor(minutes / 60);
+    const minute = Math.floor(minutes % 60);
+
+    return (
+        (hour % 12 || 12) +
+        ":" +
+        String(minute).padStart(2, "0") +
+        (hour >= 12 ? " PM" : " AM")
+    );
+}
+
+function clockText() {
+    return new Date().toLocaleString("en-US", {
+        timeZone: TIME_ZONE,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short"
+    });
+}
+
+// Convert Pacific wall-clock time to an absolute
+// timestamp, including daylight saving time.
+
+function dateTime(date, minutes) {
+    const [year, month, day] =
+        date.split("-").map(Number);
+
+    const target = Date.UTC(
+        year,
+        month - 1,
+        day,
+        0,
+        minutes
+    );
+
     let guess = target;
+
     for (let i = 0; i < 3; i++) {
         const p = pacificParts(guess);
-        guess += target - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+
+        const represented = Date.UTC(
+            p.year,
+            p.month - 1,
+            p.day,
+            p.hour,
+            p.minute,
+            p.second
+        );
+
+        guess += target - represented;
     }
+
     return guess;
 }
-function currentMinute() { const p = pacificParts(); return p.hour * 60 + p.minute + p.second / 60; }
-function clockText() {
-    return new Date().toLocaleString('en-US', {timeZone: ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+
+function isOpen() {
+    const minute = currentMinute();
+
+    return minute >= OPEN && minute < CLOSE;
 }
-function defaultDate() { return currentMinute() >= CLOSE - 30 ? shiftDate(today(), 1) : today(); }
-function defaultTime(d) { return d === today() ? Math.max(OPEN, Math.ceil((currentMinute() + 1 / 60) / 30) * 30) : OPEN; }
-let page = signed ? 'find' : 'login', selected = 'TEC-12', query = '', availability = 'all', features = 'all', date = defaultDate(), start = defaultTime(date), duration = 60, editing = null, receipt = null, tab = 'upcoming', month = new Date(date + 'T12:00:00'), error = '', detailDate = today();
-const selectedPC = () => computers.find(c => c.id === selected) || computers[1];
-const active = r => r.status === 'confirmed';
-const upcoming = r => active(r) && dateTime(r.date, r.start + r.duration) > Date.now();
-function blocksFor(c, d, exclude = null) {
+
+function allTimes() {
+    return Array.from(
+        { length: (CLOSE - OPEN) / 30 },
+        (_, i) => OPEN + i * 30
+    );
+}
+
+
+// ==========================================
+// APPLICATION STATE
+// ==========================================
+
+let page = signedIn ? "find" : "login";
+
+let selected = "TEC-12";
+let searchQuery = "";
+let statusFilter = "all";
+
+let detailDate = today();
+let bookingDate = today();
+let bookingStart = null;
+let duration = 60;
+
+let editing = null;
+let receipt = null;
+let reservationTab = "upcoming";
+let error = "";
+
+let calendarMonth = new Date(
+    today() + "T12:00:00Z"
+);
+
+function selectedPC() {
+    return computers.find(
+        computer => computer.id === selected
+    ) || computers[0];
+}
+
+
+// ==========================================
+// SCHEDULING LOGIC
+// ==========================================
+
+function activeReservation(reservation) {
+    return reservation.status === "confirmed";
+}
+
+function upcomingReservation(reservation) {
+    return activeReservation(reservation) &&
+        dateTime(
+            reservation.date,
+            reservation.start + reservation.duration
+        ) > Date.now();
+}
+
+function blocksFor(computer, date, exclude = null) {
+    // Simulated reservations repeat each day.
+
+    const sampleBlocks = computer.blocks.map(
+        block => ({
+            ...block,
+            sample: true
+        })
+    );
+
+    const userBlocks = reservations
+        .filter(reservation =>
+            activeReservation(reservation) &&
+            reservation.pc === computer.id &&
+            reservation.date === date &&
+            reservation.id !== exclude
+        )
+        .map(reservation => ({
+            start: reservation.start,
+
+            end: reservation.start +
+                reservation.duration,
+
+            checkedIn: false,
+
+            sample: false
+        }));
+
+    const walkinBlocks = walkins
+        .filter(walkin =>
+            walkin.pc === computer.id &&
+            walkin.date === date
+        )
+        .map(walkin => ({
+            start: walkin.start,
+            end: walkin.end,
+            checkedIn: true
+        }));
+
     return [
-        ...c.blocks.filter(([start, end]) => !reservations.some(r => active(r) && r.pc === c.id && r.date === d && start < r.start + r.duration && end > r.start)).map(([start, end, checkedIn]) => ({start, end, checkedIn, sample: true})),
-        ...reservations.filter(r => active(r) && r.id !== exclude && r.pc === c.id && r.date === d).map(r => ({start: r.start, end: r.start + r.duration, checkedIn: false})),
-        ...walkins.filter(w => w.pc === c.id && w.date === d).map(w => ({start: w.start, end: w.end, checkedIn: true, walkin: true}))
+        ...sampleBlocks,
+        ...userBlocks,
+        ...walkinBlocks
     ];
 }
-function currentStatus(c) {
-    const n = currentMinute();
-    const blocks = blocksFor(c, today()).filter(b => b.start <= n && n < b.end);
-    if (blocks.some(b => b.checkedIn)) return 'occupied';
-    if (blocks.length) return 'reserved';
-    return 'available';
-}
-const matches = c => (!query || c.id.toLowerCase().includes(query.toLowerCase()) || c.games.some(g => g.toLowerCase().includes(query.toLowerCase()))) && (availability === 'all' || currentStatus(c) === availability) && (features === 'all' || c.displays === features);
-function slotOK(c, d, s, len, exclude = null) {
-    return Number.isFinite(s) && [30, 60, 90, 120].includes(len) && s >= OPEN && s + len <= CLOSE && dateTime(d, s) > Date.now() && !blocksFor(c, d, exclude).some(b => s < b.end && s + len > b.start);
-}
-const allTimes = () => Array.from({length: 24}, (_, i) => OPEN + i * 30);
-function freeTimes(c, d, len, exclude = null) { return allTimes().filter(t => slotOK(c, d, t, len, exclude)); }
-function chooseValidStart() {
-    const times = freeTimes(selectedPC(), date, duration, editing);
-    if (!times.includes(start)) start = times[0] ?? null;
-}
-function walkIn(c) {
-    const n = currentMinute();
-    if (n < OPEN || n >= CLOSE || currentStatus(c) === 'occupied') return;
-    const d = today(), blocks = blocksFor(c, d);
-    const current = blocks.filter(b => b.start <= n && n < b.end);
-    const end = Math.min(n + 30, CLOSE, ...current.map(b => b.end), ...blocks.filter(b => b.start > n).map(b => b.start));
-    walkins.push({pc: c.id, date: d, start: n, end});
-    persist(); render(); showToast('Demo walk-in checked in');
-}
-const pill = s => `<span class="pill ${s}">${cap(s)}</span>`, btn = (text, action, cls = 'primary') => `<button type="button" class="btn ${cls}" data-action="${action}">${text}</button>`, logo = () => `<div class="brand"><div class="brandmark">${icon('monitor', 24)}</div><div><strong>TEC Café</strong><small>Computer Hub</small></div></div>`;
-function showToast(msg) { toast.textContent = msg; toast.className = 'toast'; toast.hidden = false; clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.hidden = true, 2500); }
-function go(next) { page = next; error = ''; render(); window.scrollTo(0, 0); }
-function openPC(id) { selected = id; detailDate = today(); go('details'); }
-function bookAt(id, t, d, len = 60) {
-    const explicitDate = d !== undefined;
-    selected = id; date = d ?? defaultDate(); start = t ?? defaultTime(date); duration = len; editing = null;
-    chooseValidStart();
-    if (!explicitDate && start === null && date === today()) { date = shiftDate(date, 1); chooseValidStart(); }
-    month = new Date(date + 'T12:00:00'); go('book');
-}
-function title(a, b) { return `<div class="pagehead"><div><div class="eyebrow">UC San Diego · TEC Café</div><h1>${a}</h1><p>${b}</p></div><div class="live-meta"><span class="tag">Demo mode</span><span class="live-clock" data-clock>${clockText()}</span>${currentMinute() < OPEN || currentMinute() >= CLOSE ? '<small>Outside demo hours</small>' : ''}</div></div>`; }
-function header() { return `<header class="header"><div class="header-inner">${logo()}<nav class="nav" aria-label="Main navigation">${[['find', 'Find', 'search'], ['book', 'Book', 'calendar'], ['reservations', 'Reservations', 'list']].map(([p, t, i]) => `<button data-action="nav:${p}" class="${page === p || (p === 'find' && page === 'details') || (p === 'book' && page === 'success') ? 'active' : ''}">${icon(i, 16)}${t}</button>`).join('')}</nav><div class="account"><div class="avatar">UC</div>${btn('Sign out', 'signout', 'quiet')}</div></div></header>`; }
-function login() { return `<main class="login"><section class="login-hero">${logo()}<div class="hero-copy"><div class="eyebrow" style="color:var(--gold)">UC San Diego · Student spaces</div><h1>Your computer.<br><span>Your time.</span></h1><p>Find a workstation, reserve a session, and get back to what matters.</p></div><small>CSE 170 · Interactive design prototype</small></section><section class="login-form"><div><div class="eyebrow">Student access</div><h1>Welcome back.</h1><p>Sign in to the TEC Café demo.</p><label class="field">UCSD email<input value="student@ucsd.edu" readonly></label><label class="field">Demo password<input value="demo-access" type="password" readonly></label>${btn('Sign in to demo ' + icon('arrow', 18), 'signin', 'primary wide')}<p class="fine">Sample account only. No real credentials are collected.</p></div></section></main>`; }
-function floorMap() { return `<div class="floor"><div class="floor-label">North wall / windows</div><div class="windows"></div><div class="stations">${computers.map((c, i) => `${i === 3 ? '<div class="aisle"></div>' : ''}<button class="station ${currentStatus(c)} ${selected === c.id ? 'selected' : ''}" data-action="pc:${c.id}" ${!matches(c) ? 'disabled' : ''} aria-label="${c.id}, ${currentStatus(c)}">${icon('monitor', 25)}<strong>${c.id}</strong><small>${cap(currentStatus(c))}</small></button>`).join('')}</div><div class="floor-bottom"><span>↑ Entrance</span><span>Café counter</span></div></div><div class="legend">${['available', 'occupied', 'reserved'].map(s => `<span class="${s}"><i></i>${cap(s)}</span>`).join('')}</div>`; }
-function workstationList() { const list = computers.filter(matches); return list.length ? list.map(c => `<button class="workitem ${selected === c.id ? 'selected' : ''}" data-action="pc:${c.id}"><span class="iconbox">${icon('monitor', 19)}</span><span class="grow"><strong>${c.id}</strong><small>${c.displays} · ${c.location}</small></span>${pill(currentStatus(c))}</button>`).join('') : '<div class="empty">No computers match your filters.</div>'; }
-function options(items, current) { return items.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(current) ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
-function find() { return title('Find a computer', 'See current workstation status and book ahead.') + `<div class="stats">${['available', 'occupied', 'reserved'].map(s => `<div class="stat ${s}"><strong style="color:var(--status)">${computers.filter(c => currentStatus(c) === s).length}</strong><span>${cap(s)}</span></div>`).join('')}</div><div class="grid"><section class="card"><div class="row section-head"><div><h2>Computer map</h2><p>Select a workstation.</p></div>${btn(icon('refresh', 16) + ' Refresh', 'refresh', 'quiet')}</div><div id="map">${floorMap()}</div></section><section class="card"><div class="row section-head"><h2>Workstations</h2>${btn('Clear filters', 'clear', 'quiet')}</div><div class="fields"><label class="field">Search by ID or game<input id="search" placeholder="e.g. TEC-12 or Valorant" value="${esc(query)}"></label><div class="formgrid"><label class="field">Availability<select id="availability">${options([['all', 'All statuses'], ['available', 'Available'], ['occupied', 'Occupied'], ['reserved', 'Reserved']], availability)}</select></label><label class="field">Features<select id="features">${options([['all', 'All features'], ['Dual monitors', 'Dual monitors'], ['Single monitor', 'Single monitor']], features)}</select></label></div></div><div class="list" id="worklist">${workstationList()}</div></section></div>`; }
-function dailyTimeline(c, d, len = 30, inBooking = false) {
-    const blocks = blocksFor(c, d, inBooking ? editing : null);
+
+function currentStatus(computer) {
+    if (!isOpen()) {
+        return "available";
+    }
+
     const now = currentMinute();
-    const slots = allTimes().map(t => {
-        const overlapping = blocks.filter(b => t < b.end && t + 30 > b.start);
-        const past = dateTime(d, t + 30) <= Date.now();
-        const occupied = d === today() && overlapping.some(b => b.checkedIn && b.start <= now && now < b.end && t <= now && now < t + 30);
-        const status = occupied ? 'occupied' : overlapping.length ? 'reserved' : past ? 'elapsed' : 'available';
-        const enabled = slotOK(c, d, t, len, inBooking ? editing : null);
-        const label = status === 'occupied' ? 'In use' : status === 'reserved' ? 'Booked' : !enabled && status === 'available' ? 'Free' : status === 'elapsed' ? 'Past' : 'Free';
-        const nowSlot = d === today() && t <= now && now < t + 30;
-        return `<button class="timeline-slot ${status} ${nowSlot ? 'now-slot' : ''} ${inBooking && t === start ? 'chosen-slot' : ''}" data-action="${inBooking ? 'timeline-start' : 'timeline-book'}:${t}" ${enabled ? '' : 'disabled'} aria-label="${timeLabel(t)}, ${label}${nowSlot ? ', current time' : ''}"><strong>${timeLabel(t)}</strong><small>${label}${nowSlot ? ' · Now' : ''}</small></button>`;
-    }).join('');
-    return `<div class="timeline-legend"><span class="available"><i></i>Free</span><span class="reserved"><i></i>Booked</span><span class="occupied"><i></i>In use now</span><span class="elapsed"><i></i>Past</span></div><div class="daily-timeline">${slots}</div><p class="fine timeline-hint">${inBooking ? 'Select a free start time for your chosen duration.' : 'Select a free slot to book a 30-minute session.'} All times Pacific.</p>`;
+
+    const currentBlocks = blocksFor(
+        computer,
+        today()
+    ).filter(block =>
+        block.start <= now &&
+        now < block.end
+    );
+
+    // Occupied means physically in use.
+
+    if (
+        currentBlocks.some(
+            block => block.checkedIn
+        )
+    ) {
+        return "occupied";
+    }
+
+    // Reserved means booked but not physically in use.
+
+    if (currentBlocks.length > 0) {
+        return "reserved";
+    }
+
+    return "available";
 }
-function details() {
-    const c = selectedPC(), status = currentStatus(c), d = detailDate;
-    const times = freeTimes(c, d, 60).slice(0, 3);
-    const open = currentMinute() >= OPEN && currentMinute() < CLOSE;
-    const message = status === 'occupied' ? 'Someone is using this computer now. Book a free time later.' : status === 'reserved' ? 'Booked but not in use. In-person students have priority until the current booking ends.' : 'No one is currently using this workstation.';
-    return btn(icon('back', 16) + ' All computers', 'nav:find', 'quiet back') + title(c.id, c.location + ' · TEC Café') + `<div class="grid"><div class="stack"><section class="card"><div class="row"><span class="iconbox" style="width:54px;height:54px">${icon('monitor', 30)}</span>${pill(status)}</div><h2 style="margin-top:15px">${c.type}</h2><p class="status-copy">${message}</p><div class="features">${[['Displays', c.displays === 'Dual monitors' ? 'Two 24-inch monitors' : c.displays], ['Connections', 'USB-A · Headphone jack'], ['Input', 'Keyboard & mouse'], ['Location', c.location]].map(([a,b]) => `<div class="feature"><small>${a}</small><strong>${b}</strong></div>`).join('')}</div><div class="note">${icon('pin')}<div><strong>Where to find it</strong><br>${c.location}. Use the computer map to locate it.</div></div>${open && status !== 'occupied' ? `<div class="walkin-action">${btn('Simulate in-person check-in', 'walkin', 'secondary wide')}<p class="fine">Demo only · Ends by the next booked time or current booking end.</p></div>` : ''}</section><section class="card"><div class="section-head"><h2>Available games</h2><p>${c.games.length} titles · Sample game library</p></div><div class="games-list">${c.games.map(g => `<span class="game-chip"><span class="game-dot"></span>${esc(g)}</span>`).join('')}</div></section></div><section class="card"><div class="section-head"><h2>Daily availability</h2><p>8 AM – 8 PM · Pacific time</p></div><div class="row timeline-date"><button class="btn quiet" data-action="detail-day:-1" aria-label="Previous day" ${d <= today() ? 'disabled' : ''}>‹</button><strong>${dateLabel(d)}</strong><button class="btn quiet" data-action="detail-day:1" aria-label="Next day">›</button></div>${dailyTimeline(c,d)}<div class="section-head next-slots"><h2>Next available sessions</h2><p>60-minute sessions</p></div>${times.length ? `<div class="slots">${times.map(t => `<button class="slot" data-action="slot:${t}">${timeLabel(t)}<small>Available</small></button>`).join('')}</div>` : '<p class="muted fine">No 60-minute sessions remaining on this date.</p>'}${btn('Choose a date & time ' + icon('arrow',17), 'bookpc', 'primary wide')}</section></div>`;
+
+function slotOK(
+    computer,
+    date,
+    start,
+    length,
+    exclude = null
+) {
+    if (
+        !Number.isFinite(start) ||
+        start % 30 !== 0 ||
+        !DURATIONS.includes(length)
+    ) {
+        return false;
+    }
+
+    if (
+        start < OPEN ||
+        start + length > CLOSE
+    ) {
+        return false;
+    }
+
+    // All reservations must begin in the future.
+
+    if (dateTime(date, start) <= Date.now()) {
+        return false;
+    }
+
+    // Current workstation status does NOT prevent
+    // a future reservation. Only overlapping blocks do.
+
+    return !blocksFor(
+        computer,
+        date,
+        exclude
+    ).some(block =>
+        start < block.end &&
+        start + length > block.start
+    );
 }
-function calendar() { const y = month.getFullYear(), m = month.getMonth(), days = new Date(y, m + 1, 0).getDate(), offset = (new Date(y, m, 1).getDay() + 6) % 7; return `<div class="row"><button class="btn quiet" data-action="month:-1" aria-label="Previous month">‹</button><strong>${month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong><button class="btn quiet" data-action="month:1" aria-label="Next month">›</button></div><div class="calendar">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({ length: days }, (_, i) => { const v = dateISO(new Date(y, m, i + 1)); return `<button data-action="date:${v}" ${v < today() ? 'disabled' : ''} class="${v === date ? 'chosen' : ''}" aria-label="${dateLabel(v)}" aria-pressed="${v === date}">${i + 1}</button>`; }).join('')}</div>`; }
-function summary(c, d, s, l) { return `<div class="summary">${[['Workstation', c.id + ' · ' + c.type], ['Location', c.location], ['Date', dateLabel(d)], ['Time', timeLabel(s) + ' – ' + timeLabel(s + l)], ['Duration', l + ' minutes']].map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join('')}</div>`; }
-function booking() {
-    const c = selectedPC(), times = freeTimes(c, date, duration, editing), valid = times.includes(start);
-    return btn(icon('back',16) + ' ' + (editing ? 'My reservations' : 'Computer details'), editing ? 'nav:reservations' : 'pc:' + c.id, 'quiet back') + title(editing ? 'Modify booking' : 'Book a computer', 'Choose a future date and time.') + `<div class="grid"><section class="card"><label class="field" style="margin-bottom:20px">Workstation<select id="computer">${options(computers.map(x => [x.id, x.id + ' · ' + x.displays]), selected)}</select></label><h2>Reservation date</h2>${calendar()}<div class="formgrid"><label class="field">Start time (Pacific)<select id="start" ${times.length ? '' : 'disabled'}>${times.length ? options(times.map(t => [t,timeLabel(t)]), start) : '<option>No available times</option>'}</select></label><label class="field">Duration<select id="duration">${options([30,60,90,120].map(t => [t,t+' minutes']),duration)}</select></label></div><div class="section-head next-slots"><h2>Daily availability</h2><p>${dateLabel(date)}</p></div>${dailyTimeline(c,date,duration,true)}${valid ? `<div class="note" style="margin-top:16px">${icon('clock')}<span>Session ends at <strong>${timeLabel(start+duration)}</strong></span></div>` : '<p class="error">No valid session selected. Choose another date or duration.</p>'}</section><section class="card"><div class="section-head"><h2>Review your session</h2></div>${valid ? summary(c,date,start,duration) : '<p class="muted">Select a free session to continue.</p>'}${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<button type="button" class="btn primary wide" data-action="confirm" ${valid ? '' : 'disabled'}>${editing ? 'Save changes' : 'Confirm reservation'}</button><details style="margin-top:15px;font-size:12px;color:var(--muted)"><summary>Reservation guidelines</summary><p style="margin-top:8px">Demo hours: 8 AM–8 PM Pacific. In-person users have priority when a booked workstation is not being used. Online bookings cannot overlap scheduled sessions. Availability and hours are simulated.</p></details></section></div>`;
+
+function freeTimes(
+    computer,
+    date,
+    length,
+    exclude = null
+) {
+    return allTimes().filter(start =>
+        slotOK(
+            computer,
+            date,
+            start,
+            length,
+            exclude
+        )
+    );
 }
-function success() { const r = receipt; if (!r)
-    return find(); const c = computers.find(x => x.id === r.pc); return `<section class="card success"><div class="check">${icon('check', 38)}</div><div class="eyebrow">You’re all set</div><h1>Reservation confirmed.</h1><p class="muted">Reference: ${esc(r.id)}</p>${summary(c, r.date, r.start, r.duration)}<div class="stack">${btn('View my reservations ' + icon('arrow', 17), 'nav:reservations', 'primary wide')}${btn('Find another computer', 'nav:find', 'secondary wide')}</div></section>`; }
-function reservationCard(r) { const c = computers.find(x => x.id === r.pc); if (!c)
-    return ''; const state = upcoming(r) ? 'confirmed' : r.status === 'cancelled' ? 'cancelled' : 'completed'; return `<section class="card"><div class="row"><div><div class="eyebrow">${esc(r.id)}</div><h2 style="margin-top:4px">${c.id}</h2></div>${pill(state)}</div>${summary(c, r.date, r.start, r.duration)}${state === 'confirmed' ? `<div class="row">${btn('Modify booking', 'edit:' + r.id, 'secondary')}${btn('Cancel', 'cancel:' + r.id, 'quiet danger')}</div>` : ''}</section>`; }
-function reservationPage() { const up = reservations.filter(upcoming), items = (tab === 'upcoming' ? up : reservations.filter(r => !upcoming(r))).slice().sort((a, b) => dateTime(a.date, a.start) - dateTime(b.date, b.start)); return title('My reservations', 'Manage your sessions and reminders.') + `<div class="grid"><div><div class="tabs"><button data-action="tab:upcoming" class="${tab === 'upcoming' ? 'active' : ''}">Upcoming (${up.length})</button><button data-action="tab:history" class="${tab === 'history' ? 'active' : ''}">History (${reservations.length - up.length})</button></div><div class="stack">${items.length ? items.map(reservationCard).join('') : `<div class="card empty">${icon('calendar', 35)}<h3>${tab === 'upcoming' ? 'No upcoming reservations' : 'No reservation history'}</h3><p>${tab === 'upcoming' ? 'Find a workstation to get started.' : 'Completed and cancelled sessions appear here.'}</p>${tab === 'upcoming' ? `<div style="margin-top:14px">${btn('Find a computer', 'nav:find')}</div>` : ''}</div>`}</div></div><section class="card"><div class="row section-head"><div><h2>Reminders</h2><p>15 minutes before your session</p></div><span class="iconbox">${icon('bell')}</span></div><label class="switch"><input id="reminder" type="checkbox" ${reminder ? 'checked' : ''}> Email reminder preference</label><p class="muted" style="font-size:12px;margin-top:12px">Saved locally for the demo. No email is sent.</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">${btn('Reset demo data', 'reset', 'quiet danger')}</section></div>`; }
-function render() { if (page === 'login') {
-    app.innerHTML = login();
-    return;
-} const views = { find, details, book: booking, success, reservations: reservationPage }; app.innerHTML = header() + `<main class="shell"><div class="screen">${(views[page] || find)()}</div><footer class="footer"><span>TEC Café · CSE 170</span><span>Interactive prototype · Not a live UCSD service</span></footer></main>`; }
-function refreshFilters() { document.querySelector('#map').innerHTML = floorMap(); document.querySelector('#worklist').innerHTML = workstationList(); }
-app.addEventListener('input', e => { if (e.target.id === 'search') {
-    query = e.target.value;
-    refreshFilters();
-} });
-app.addEventListener('change', e => { const t = e.target; switch (t.id) {
-    case 'availability':
-        availability = t.value;
-        refreshFilters();
-        break;
-    case 'features':
-        features = t.value;
-        refreshFilters();
-        break;
-    case 'computer':
-        selected = t.value;
-        chooseValidStart();
-        error = '';
-        render();
-        break;
-    case 'start':
-        start = Number(t.value);
-        error = '';
-        render();
-        break;
-    case 'duration':
-        duration = Number(t.value);
-        chooseValidStart();
-        error = '';
-        render();
-        break;
-    case 'reminder':
-        reminder = t.checked;
-        persist();
-        showToast('Reminder preference saved');
-        break;
-} });
-app.addEventListener('click', e => {
-    const b = e.target.closest('[data-action]');
-    if (!b || b.disabled)
+
+function chooseValidStart() {
+    const times = freeTimes(
+        selectedPC(),
+        bookingDate,
+        duration,
+        editing
+    );
+
+    if (!times.includes(bookingStart)) {
+        bookingStart = times[0] ?? null;
+    }
+}
+
+
+// ==========================================
+// WALK-IN PRIORITY
+// ==========================================
+
+function walkIn(computer) {
+    if (!isOpen()) {
+        showToast("The café is currently closed.");
         return;
-    const [a, v] = b.dataset.action.split(':');
-    switch (a) {
-        case 'signin':
-            signed = true;
-            persist();
-            go('find');
+    }
+
+    if (currentStatus(computer) === "occupied") {
+        showToast("This computer is currently in use.");
+        return;
+    }
+
+    const now = currentMinute();
+    const date = today();
+
+    const blocks = blocksFor(computer, date);
+
+    const currentBlocks = blocks.filter(
+        block =>
+            block.start <= now &&
+            now < block.end
+    );
+
+    const futureBlocks = blocks.filter(
+        block => block.start > now
+    );
+
+    // A physically present student may use an idle
+    // reserved computer without extending past the
+    // next scheduled booking or the current block.
+
+    const end = Math.min(
+        now + 30,
+        CLOSE,
+        ...currentBlocks.map(block => block.end),
+        ...futureBlocks.map(block => block.start)
+    );
+
+    if (end <= now) {
+        showToast("No walk-in time is available.");
+        return;
+    }
+
+    walkins.push({
+        pc: computer.id,
+        date,
+        start: now,
+        end
+    });
+
+    saveStorage();
+    render();
+
+    showToast("Walk-in check-in successful.");
+}
+
+function endWalkIn(computer) {
+    const now = currentMinute();
+
+    walkins = walkins.filter(walkin =>
+        !(
+            walkin.pc === computer.id &&
+            walkin.date === today() &&
+            walkin.start <= now &&
+            now < walkin.end
+        )
+    );
+
+    saveStorage();
+    render();
+
+    showToast("Walk-in session ended.");
+}
+
+function hasActiveWalkIn(computer) {
+    const now = currentMinute();
+
+    return walkins.some(walkin =>
+        walkin.pc === computer.id &&
+        walkin.date === today() &&
+        walkin.start <= now &&
+        now < walkin.end
+    );
+}
+
+
+// ==========================================
+// GENERAL UI HELPERS
+// ==========================================
+
+function escapeHTML(value) {
+    const characters = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    };
+
+    return String(value).replace(
+        /[&<>"']/g,
+        character => characters[character]
+    );
+}
+
+function capitalize(value) {
+    return value.charAt(0).toUpperCase() +
+        value.slice(1);
+}
+
+function button(
+    text,
+    action,
+    classes = "primary",
+    disabled = false
+) {
+    return `
+        <button
+            type="button"
+            class="btn ${classes}"
+            data-action="${escapeHTML(action)}"
+            ${disabled ? "disabled" : ""}
+        >
+            ${text}
+        </button>
+    `;
+}
+
+function pill(status) {
+    return `
+        <span class="pill ${status}">
+            ${capitalize(status)}
+        </span>
+    `;
+}
+
+function options(items, current) {
+    return items.map(([value, label]) => `
+        <option
+            value="${escapeHTML(value)}"
+            ${
+                String(value) === String(current)
+                    ? "selected"
+                    : ""
+            }
+        >
+            ${escapeHTML(label)}
+        </option>
+    `).join("");
+}
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.className = "toast";
+    toast.hidden = false;
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.hidden = true;
+    }, 2800);
+}
+
+function go(nextPage) {
+    page = nextPage;
+    error = "";
+
+    render();
+
+    window.scrollTo(0, 0);
+}
+
+function logo() {
+    return `
+        <div class="brand">
+            <div class="brandmark">
+                ${icon("monitor", 24)}
+            </div>
+
+            <div>
+                <strong>TEC Café</strong>
+                <small>Computer Hub</small>
+            </div>
+        </div>
+    `;
+}
+
+function pageTitle(title, description) {
+    return `
+        <div class="pagehead">
+            <div>
+                <div class="eyebrow">
+                    UC San Diego · TEC Café
+                </div>
+
+                <h1>${title}</h1>
+                <p>${description}</p>
+            </div>
+
+            <div class="live-meta">
+                <span class="live-clock" data-clock>
+                    ${clockText()}
+                </span>
+
+                <span class="tag">
+                    Demo v3 ·
+                    ${
+                        isOpen()
+                            ? "Open until 8 PM"
+                            : "Currently closed"
+                    }
+                </span>
+            </div>
+        </div>
+    `;
+}
+
+function header() {
+    const navigation = [
+        ["find", "Find", "search"],
+        ["book", "Book", "calendar"],
+        ["reservations", "Reservations", "list"]
+    ];
+
+    return `
+        <header class="header">
+            <div class="header-inner">
+                ${logo()}
+
+                <nav class="nav">
+                    ${navigation.map(
+                        ([target, title, symbol]) => {
+
+                        const active =
+                            page === target ||
+                            (
+                                target === "find" &&
+                                page === "details"
+                            ) ||
+                            (
+                                target === "book" &&
+                                page === "success"
+                            );
+
+                        return `
+                            <button
+                                data-action="nav:${target}"
+                                class="${active ? "active" : ""}"
+                            >
+                                ${icon(symbol, 16)}
+                                ${title}
+                            </button>
+                        `;
+                    }).join("")}
+                </nav>
+
+                <div class="account">
+                    <div class="avatar">UC</div>
+
+                    ${button(
+                        "Sign out",
+                        "signout",
+                        "quiet"
+                    )}
+                </div>
+            </div>
+        </header>
+    `;
+}
+
+
+// ==========================================
+// LOGIN PAGE
+// ==========================================
+
+function loginPage() {
+    return `
+        <main class="login">
+            <section class="login-hero">
+                ${logo()}
+
+                <div class="hero-copy">
+                    <div class="eyebrow">
+                        UC San Diego · Student spaces
+                    </div>
+
+                    <h1>
+                        Your computer.<br>
+                        <span>Your time.</span>
+                    </h1>
+
+                    <p>
+                        Find a gaming station and
+                        reserve your next session.
+                    </p>
+                </div>
+
+                <small>
+                    CSE 170 · Interactive prototype
+                </small>
+            </section>
+
+            <section class="login-form">
+                <div>
+                    <div class="eyebrow">
+                        Student access
+                    </div>
+
+                    <h1>Welcome back.</h1>
+
+                    <p>Sign in to TEC Café.</p>
+
+                    <label class="field">
+                        Demo account
+
+                        <input
+                            value="student@ucsd.edu"
+                            readonly
+                        >
+                    </label>
+
+                    ${button(
+                        "Enter demo " + icon("arrow", 18),
+                        "signin",
+                        "primary wide"
+                    )}
+
+                    <p class="fine">
+                        No real UCSD credentials required.
+                    </p>
+                </div>
+            </section>
+        </main>
+    `;
+}
+
+
+// ==========================================
+// INTERACTIVE COMPUTER MAP
+// ==========================================
+
+function matchesFilter(computer) {
+    const query = searchQuery
+        .trim()
+        .toLowerCase();
+
+    const matchesSearch =
+        !query ||
+        computer.id.toLowerCase().includes(query) ||
+        computer.games.some(game =>
+            game.toLowerCase().includes(query)
+        );
+
+    const matchesStatus =
+        statusFilter === "all" ||
+        currentStatus(computer) === statusFilter;
+
+    return matchesSearch && matchesStatus;
+}
+
+function mapLegend() {
+    return `
+        <div class="legend">
+            <span class="available">
+                <i></i> Available
+            </span>
+
+            <span class="occupied">
+                <i></i> Occupied
+            </span>
+
+            <span class="reserved">
+                <i></i> Reserved
+            </span>
+        </div>
+    `;
+}
+
+function statsHTML() {
+    return [
+        "available",
+        "occupied",
+        "reserved"
+    ].map(status => {
+
+        const count = computers.filter(
+            computer =>
+                currentStatus(computer) === status
+        ).length;
+
+        return `
+            <div class="stat ${status}">
+                <strong>${count}</strong>
+                <span>${capitalize(status)}</span>
+            </div>
+        `;
+    }).join("");
+}
+
+function floorMap() {
+    return `
+        <div class="floor">
+            <div class="floor-label">
+                North wall / windows
+            </div>
+
+            <div class="windows"></div>
+
+            <div class="stations">
+                ${computers.map((computer, index) => {
+                    const status = currentStatus(computer);
+
+                    return `
+                        ${
+                            index === 3
+                                ? '<div class="aisle"></div>'
+                                : ""
+                        }
+
+                        <button
+                            class="station ${status}"
+                            data-action="pc:${computer.id}"
+                            ${
+                                !matchesFilter(computer)
+                                    ? "disabled"
+                                    : ""
+                            }
+                            aria-label="${computer.id},
+                                ${status}"
+                        >
+                            ${icon("monitor", 32)}
+
+                            <strong>${computer.id}</strong>
+
+                            <small>
+                                ${capitalize(status)}
+                            </small>
+                        </button>
+                    `;
+                }).join("")}
+            </div>
+
+            <div class="floor-bottom">
+                <span>↑ Entrance</span>
+                <span>Café counter</span>
+            </div>
+        </div>
+
+        ${mapLegend()}
+
+        ${
+            computers.some(matchesFilter)
+                ? ""
+                : `
+                    <p class="muted" style="margin-top:15px">
+                        No computers match your search.
+                    </p>
+                `
+        }
+    `;
+}
+
+function findPage() {
+    return `
+        ${pageTitle(
+            "Find a computer",
+            "Select a workstation to view its schedule."
+        )}
+
+        <div class="stats" id="stats">
+            ${statsHTML()}
+        </div>
+
+        <section class="card map-card">
+            <div class="row section-head">
+                <div>
+                    <h2>Computer map</h2>
+
+                    <p>
+                        Choose any computer to book ahead.
+                    </p>
+                </div>
+
+                ${button(
+                    icon("refresh", 16) + " Refresh",
+                    "refresh",
+                    "quiet"
+                )}
+            </div>
+
+            <div class="filters">
+                <label class="field">
+                    Search by computer or game
+
+                    <input
+                        id="search"
+                        placeholder="e.g. TEC-12 or Valorant"
+                        value="${escapeHTML(searchQuery)}"
+                    >
+                </label>
+
+                <label class="field">
+                    Current status
+
+                    <select id="status-filter">
+                        ${options([
+                            ["all", "All computers"],
+                            ["available", "Available"],
+                            ["occupied", "Occupied"],
+                            ["reserved", "Reserved"]
+                        ], statusFilter)}
+                    </select>
+                </label>
+            </div>
+
+            <div id="map">
+                ${floorMap()}
+            </div>
+
+            <div style="margin-top:12px">
+                ${button(
+                    "Clear filters",
+                    "clear",
+                    "quiet"
+                )}
+            </div>
+        </section>
+    `;
+}
+
+function refreshMap() {
+    const map = document.querySelector("#map");
+    const stats = document.querySelector("#stats");
+
+    if (map) {
+        map.innerHTML = floorMap();
+    }
+
+    if (stats) {
+        stats.innerHTML = statsHTML();
+    }
+}
+
+
+// ==========================================
+// DAILY AVAILABILITY TIMELINE
+// ==========================================
+
+function timelineLegend() {
+    return `
+        <div class="legend">
+            <span class="available">
+                <i></i> Free
+            </span>
+
+            <span class="reserved">
+                <i></i> Booked
+            </span>
+
+            <span class="occupied">
+                <i></i> In use now
+            </span>
+
+            <span class="elapsed">
+                <i></i> Past
+            </span>
+        </div>
+    `;
+}
+
+function timeline(
+    computer,
+    date,
+    bookingMode = false
+) {
+    const exclude = bookingMode ? editing : null;
+
+    const blocks = blocksFor(
+        computer,
+        date,
+        exclude
+    );
+
+    const now = currentMinute();
+
+    return `
+        <div class="timeline">
+            ${allTimes().map(start => {
+                const end = start + 30;
+
+                const overlapping = blocks.filter(
+                    block =>
+                        start < block.end &&
+                        end > block.start
+                );
+
+                const past =
+                    dateTime(date, end) <= Date.now();
+
+                const nowSlot =
+                    date === today() &&
+                    start <= now &&
+                    now < end;
+
+                const physicallyOccupied =
+                    nowSlot &&
+                    overlapping.some(block =>
+                        block.checkedIn &&
+                        block.start <= now &&
+                        now < block.end
+                    );
+
+                let status = "available";
+                let label = "Free";
+
+                if (past) {
+                    status = "elapsed";
+                    label = "Past";
+                } else if (physicallyOccupied) {
+                    status = "occupied";
+                    label = "In use";
+                } else if (overlapping.length) {
+                    status = "reserved";
+                    label = "Booked";
+                } else if (nowSlot) {
+                    status = "elapsed";
+                    label = "Started";
+                }
+
+                const enabled = slotOK(
+                    computer,
+                    date,
+                    start,
+                    bookingMode ? duration : 30,
+                    exclude
+                );
+
+                const chosen =
+                    bookingMode &&
+                    bookingStart === start;
+
+                const action = bookingMode
+                    ? "timeline-start"
+                    : "timeline-book";
+
+                return `
+                    <button
+                        class="timeline-slot ${status}
+                            ${nowSlot ? "now-slot" : ""}
+                            ${chosen ? "chosen-slot" : ""}"
+                        data-action="${action}:${start}"
+                        ${enabled ? "" : "disabled"}
+                    >
+                        <strong>${timeLabel(start)}</strong>
+                        <small>${label}</small>
+                    </button>
+                `;
+            }).join("")}
+        </div>
+
+        ${timelineLegend()}
+    `;
+}
+
+
+// ==========================================
+// WORKSTATION DETAILS
+// ==========================================
+
+function feature(label, value) {
+    return `
+        <div class="feature">
+            <small>${label}</small>
+            <strong>${value}</strong>
+        </div>
+    `;
+}
+
+function detailsPage() {
+    const computer = selectedPC();
+    const status = currentStatus(computer);
+
+    const statusDescriptions = {
+        available: "No one is currently using this computer.",
+        occupied: "Someone is physically using this computer.",
+        reserved: "Booked but not currently in use. Walk-ins have priority."
+    };
+
+    let walkinButton = "";
+
+    if (hasActiveWalkIn(computer)) {
+        walkinButton = button(
+            "End walk-in session",
+            "end-walkin",
+            "secondary wide"
+        );
+    } else if (
+        isOpen() &&
+        status !== "occupied"
+    ) {
+        walkinButton = button(
+            "Simulate in-person check-in",
+            "walkin",
+            "secondary wide"
+        );
+    }
+
+    return `
+        ${button(
+            icon("back", 16) + " All computers",
+            "nav:find",
+            "quiet back"
+        )}
+
+        ${pageTitle(
+            computer.id,
+            computer.location + " · TEC Café"
+        )}
+
+        <div class="grid">
+            <div class="stack">
+                <section class="card">
+                    <div class="row">
+                        <div class="iconbox">
+                            ${icon("monitor", 28)}
+                        </div>
+
+                        ${pill(status)}
+                    </div>
+
+                    <h2 style="margin-top:16px">
+                        Windows gaming desktop
+                    </h2>
+
+                    <p
+                        class="muted"
+                        style="margin-top:7px;font-size:12px"
+                    >
+                        ${
+                            isOpen()
+                                ? statusDescriptions[status]
+                                : "The café is closed. Future booking is available."
+                        }
+                    </p>
+
+                    <div class="featuregrid">
+                        ${feature(
+                            "Displays",
+                            computer.displays
+                        )}
+
+                        ${feature(
+                            "Connections",
+                            "USB-A · Headphone jack"
+                        )}
+
+                        ${feature(
+                            "Input",
+                            "Keyboard & mouse"
+                        )}
+
+                        ${feature(
+                            "Location",
+                            computer.location
+                        )}
+                    </div>
+
+                    <div class="note">
+                        ${icon("pin", 18)}
+
+                        <div>
+                            <strong>Where to find it</strong>
+
+                            <p>${computer.location}</p>
+                        </div>
+                    </div>
+
+                    ${
+                        walkinButton
+                            ? `
+                                <div style="margin-top:15px">
+                                    ${walkinButton}
+                                </div>
+                            `
+                            : ""
+                    }
+                </section>
+
+                <section class="card">
+                    <div class="row">
+                        <h2>Available games</h2>
+
+                        <small>
+                            ${computer.games.length} installed
+                        </small>
+                    </div>
+
+                    <div class="games">
+                        ${computer.games.map(game => `
+                            <div class="game">
+                                ${icon("gamepad", 18)}
+                                ${escapeHTML(game)}
+                            </div>
+                        `).join("")}
+                    </div>
+                </section>
+            </div>
+
+            <section class="card">
+                <div class="section-head">
+                    <h2>Daily availability</h2>
+
+                    <p>
+                        Select a free time to reserve.
+                        8 AM – 8 PM Pacific.
+                    </p>
+                </div>
+
+                <div class="date-nav">
+                    <button
+                        class="date-arrow"
+                        data-action="detail-day:-1"
+                        aria-label="Previous day"
+                        ${
+                            detailDate <= today()
+                                ? "disabled"
+                                : ""
+                        }
+                    >
+                        ‹
+                    </button>
+
+                    <strong>
+                        ${dateLabel(detailDate)}
+                    </strong>
+
+                    <button
+                        class="date-arrow"
+                        data-action="detail-day:1"
+                        aria-label="Next day"
+                    >
+                        ›
+                    </button>
+                </div>
+
+                ${timeline(computer, detailDate)}
+
+                <div style="margin-top:20px">
+                    ${button(
+                        "Book another time " + icon("arrow", 17),
+                        "bookpc",
+                        "primary wide"
+                    )}
+                </div>
+            </section>
+        </div>
+    `;
+}
+
+
+// ==========================================
+// BOOKING CALENDAR
+// ==========================================
+
+function calendar() {
+    const year = calendarMonth.getUTCFullYear();
+    const month = calendarMonth.getUTCMonth();
+
+    const days = new Date(
+        Date.UTC(year, month + 1, 0)
+    ).getUTCDate();
+
+    const weekday = new Date(
+        Date.UTC(year, month, 1)
+    ).getUTCDay();
+
+    const offset = (weekday + 6) % 7;
+
+    const monthLabel =
+        calendarMonth.toLocaleDateString("en-US", {
+            timeZone: "UTC",
+            month: "long",
+            year: "numeric"
+        });
+
+    return `
+        <div class="date-nav">
+            <button
+                class="date-arrow"
+                data-action="month:-1"
+                aria-label="Previous month"
+            >
+                ‹
+            </button>
+
+            <strong>${monthLabel}</strong>
+
+            <button
+                class="date-arrow"
+                data-action="month:1"
+                aria-label="Next month"
+            >
+                ›
+            </button>
+        </div>
+
+        <div class="calendar">
+            ${["M", "T", "W", "T", "F", "S", "S"]
+                .map(day => `<span>${day}</span>`)
+                .join("")}
+
+            ${"<span></span>".repeat(offset)}
+
+            ${Array.from(
+                { length: days },
+                (_, i) => {
+
+                const date = new Date(
+                    Date.UTC(year, month, i + 1)
+                ).toISOString().slice(0, 10);
+
+                return `
+                    <button
+                        data-action="date:${date}"
+                        class="${
+                            bookingDate === date
+                                ? "chosen"
+                                : ""
+                        }"
+                        ${date < today() ? "disabled" : ""}
+                        aria-label="${dateLabel(date)}"
+                    >
+                        ${i + 1}
+                    </button>
+                `;
+            }).join("")}
+        </div>
+    `;
+}
+
+function bookAt(
+    id,
+    start = null,
+    date = null,
+    length = 60
+) {
+    selected = id;
+    bookingDate = date || today();
+    bookingStart = start;
+    duration = length;
+    editing = null;
+
+    chooseValidStart();
+
+    // If today is fully booked or already over,
+    // find the next day with a free session.
+
+    if (!date && bookingStart === null) {
+        for (let i = 0; i < 7; i++) {
+            bookingDate = shiftDate(bookingDate, 1);
+
+            chooseValidStart();
+
+            if (bookingStart !== null) {
+                break;
+            }
+        }
+    }
+
+    calendarMonth = new Date(
+        bookingDate + "T12:00:00Z"
+    );
+
+    go("book");
+}
+
+function reservationSummary(
+    computer,
+    date,
+    start,
+    length
+) {
+    const valid = Number.isFinite(start);
+
+    const fields = [
+        ["Workstation", computer.id],
+        ["Location", computer.location],
+        ["Date", dateLabel(date)],
+
+        [
+            "Time",
+            valid
+                ? timeLabel(start) + " – " +
+                    timeLabel(start + length)
+                : "No time selected"
+        ],
+
+        ["Duration", length + " minutes"]
+    ];
+
+    return `
+        <div class="summary">
+            ${fields.map(([label, value]) => `
+                <div class="summary-line">
+                    <span>${label}</span>
+                    <strong>${escapeHTML(value)}</strong>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+
+// ==========================================
+// BOOKING PAGE
+// ==========================================
+
+function bookingPage() {
+    const computer = selectedPC();
+
+    const times = freeTimes(
+        computer,
+        bookingDate,
+        duration,
+        editing
+    );
+
+    const canConfirm = slotOK(
+        computer,
+        bookingDate,
+        bookingStart,
+        duration,
+        editing
+    );
+
+    return `
+        ${button(
+            icon("back", 16) +
+            (editing
+                ? "My reservations"
+                : "Computer details"),
+
+            editing
+                ? "nav:reservations"
+                : "pc:" + computer.id,
+
+            "quiet back"
+        )}
+
+        ${pageTitle(
+            editing ? "Modify booking" : "Book a computer",
+            "Choose a date and an available time."
+        )}
+
+        <div class="grid">
+            <div class="stack">
+                <section class="card">
+                    <label class="field">
+                        Workstation
+
+                        <select id="computer">
+                            ${options(
+                                computers.map(c => [
+                                    c.id,
+                                    c.id + " · " + c.displays
+                                ]),
+                                selected
+                            )}
+                        </select>
+                    </label>
+
+                    <h2 style="margin-top:20px">
+                        Reservation date
+                    </h2>
+
+                    ${calendar()}
+
+                    <div class="formgrid">
+                        <label class="field">
+                            Start time
+
+                            <select
+                                id="start-time"
+                                ${times.length ? "" : "disabled"}
+                            >
+                                ${
+                                    times.length
+                                        ? options(
+                                            times.map(time => [
+                                                time,
+                                                timeLabel(time)
+                                            ]),
+                                            bookingStart
+                                        )
+                                        : `
+                                            <option>
+                                                No free times
+                                            </option>
+                                        `
+                                }
+                            </select>
+                        </label>
+
+                        <label class="field">
+                            Duration
+
+                            <select id="duration">
+                                ${options(
+                                    DURATIONS.map(time => [
+                                        time,
+                                        time + " minutes"
+                                    ]),
+                                    duration
+                                )}
+                            </select>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="section-head">
+                        <h2>Daily availability</h2>
+
+                        <p>
+                            Free slots must fit your
+                            selected session length.
+                        </p>
+                    </div>
+
+                    ${timeline(
+                        computer,
+                        bookingDate,
+                        true
+                    )}
+                </section>
+            </div>
+
+            <section class="card">
+                <h2>Review your session</h2>
+
+                ${reservationSummary(
+                    computer,
+                    bookingDate,
+                    bookingStart,
+                    duration
+                )}
+
+                ${
+                    !times.length
+                        ? `
+                            <div class="note" style="margin-bottom:15px">
+                                No sessions of this length
+                                are available. Choose another
+                                date or a shorter duration.
+                            </div>
+                        `
+                        : ""
+                }
+
+                ${
+                    error
+                        ? `
+                            <div class="error">
+                                ${escapeHTML(error)}
+                            </div>
+                        `
+                        : ""
+                }
+
+                ${button(
+                    editing
+                        ? "Save changes"
+                        : "Confirm reservation",
+
+                    "confirm",
+                    "primary wide",
+                    !canConfirm
+                )}
+
+                <div class="note" style="margin-top:16px">
+                    ${icon("clock", 18)}
+
+                    <div>
+                        Reservations use Pacific time.
+                        Walk-in students have priority
+                        when a station is idle.
+                    </div>
+                </div>
+            </section>
+        </div>
+    `;
+}
+
+
+// ==========================================
+// CONFIRM RESERVATION
+// ==========================================
+
+function confirmReservation() {
+    const computer = selectedPC();
+
+    if (!slotOK(
+        computer,
+        bookingDate,
+        bookingStart,
+        duration,
+        editing
+    )) {
+        error =
+            "That time is no longer available. " +
+            "Please select another session.";
+
+        render();
+        return;
+    }
+
+    const reservation = {
+        id: editing ||
+            "TEC-" +
+            Date.now().toString(36).toUpperCase(),
+
+        pc: computer.id,
+        date: bookingDate,
+        start: bookingStart,
+        duration: duration,
+        status: "confirmed"
+    };
+
+    reservations = reservations.filter(
+        item => item.id !== reservation.id
+    );
+
+    reservations.push(reservation);
+
+    receipt = reservation;
+    editing = null;
+
+    saveStorage();
+
+    go("success");
+}
+
+function successPage() {
+    if (!receipt) {
+        return findPage();
+    }
+
+    const computer = computers.find(
+        c => c.id === receipt.pc
+    );
+
+    return `
+        <section class="card success">
+            <div class="success-icon">
+                ${icon("check", 40)}
+            </div>
+
+            <div class="eyebrow">You're all set</div>
+
+            <h1>Reservation confirmed.</h1>
+
+            <p class="muted">
+                Reference: ${escapeHTML(receipt.id)}
+            </p>
+
+            ${reservationSummary(
+                computer,
+                receipt.date,
+                receipt.start,
+                receipt.duration
+            )}
+
+            <div class="stack">
+                ${button(
+                    "View my reservations " +
+                    icon("arrow", 17),
+
+                    "nav:reservations",
+                    "primary wide"
+                )}
+
+                ${button(
+                    "Find another computer",
+                    "nav:find",
+                    "secondary wide"
+                )}
+            </div>
+        </section>
+    `;
+}
+
+
+// ==========================================
+// MY RESERVATIONS
+// ==========================================
+
+function reservationCard(reservation) {
+    const computer = computers.find(
+        c => c.id === reservation.pc
+    );
+
+    if (!computer) {
+        return "";
+    }
+
+    const upcoming =
+        upcomingReservation(reservation);
+
+    const status = upcoming
+        ? "Confirmed"
+        : reservation.status === "cancelled"
+            ? "Cancelled"
+            : "Completed";
+
+    return `
+        <section class="card">
+            <div class="row">
+                <div>
+                    <div class="eyebrow">
+                        ${escapeHTML(reservation.id)}
+                    </div>
+
+                    <h2>${computer.id}</h2>
+                </div>
+
+                <span class="pill
+                    ${upcoming ? "available" : "elapsed"}">
+                    ${status}
+                </span>
+            </div>
+
+            ${reservationSummary(
+                computer,
+                reservation.date,
+                reservation.start,
+                reservation.duration
+            )}
+
+            ${
+                upcoming
+                    ? `
+                        <div class="row">
+                            ${button(
+                                "Modify booking",
+                                "edit:" + reservation.id,
+                                "secondary"
+                            )}
+
+                            ${button(
+                                "Cancel",
+                                "cancel:" + reservation.id,
+                                "quiet danger"
+                            )}
+                        </div>
+                    `
+                    : ""
+            }
+        </section>
+    `;
+}
+
+function reservationsPage() {
+    const upcoming = reservations.filter(
+        upcomingReservation
+    );
+
+    const history = reservations.filter(
+        reservation =>
+            !upcomingReservation(reservation)
+    );
+
+    const items = reservationTab === "upcoming"
+        ? upcoming
+        : history;
+
+    items.sort((a, b) =>
+        dateTime(a.date, a.start) -
+        dateTime(b.date, b.start)
+    );
+
+    return `
+        ${pageTitle(
+            "My reservations",
+            "Manage your upcoming sessions."
+        )}
+
+        <div class="grid">
+            <div>
+                <div class="tabs">
+                    <button
+                        data-action="tab:upcoming"
+                        class="${
+                            reservationTab === "upcoming"
+                                ? "active"
+                                : ""
+                        }"
+                    >
+                        Upcoming (${upcoming.length})
+                    </button>
+
+                    <button
+                        data-action="tab:history"
+                        class="${
+                            reservationTab === "history"
+                                ? "active"
+                                : ""
+                        }"
+                    >
+                        History (${history.length})
+                    </button>
+                </div>
+
+                <div class="stack">
+                    ${
+                        items.length
+                            ? items.map(reservationCard).join("")
+                            : `
+                                <div class="card empty">
+                                    ${icon("calendar", 35)}
+
+                                    <h3>
+                                        ${
+                                            reservationTab === "upcoming"
+                                                ? "No upcoming reservations"
+                                                : "No reservation history"
+                                        }
+                                    </h3>
+
+                                    ${button(
+                                        "Find a computer",
+                                        "nav:find",
+                                        "secondary"
+                                    )}
+                                </div>
+                            `
+                    }
+                </div>
+            </div>
+
+            <section class="card">
+                <div class="row section-head">
+                    <div>
+                        <h2>Reminders</h2>
+                        <p>15 minutes before your session</p>
+                    </div>
+
+                    ${icon("bell", 23)}
+                </div>
+
+                <label class="switch">
+                    <input
+                        id="reminder"
+                        type="checkbox"
+                        ${reminder ? "checked" : ""}
+                    >
+
+                    Enable email reminders
+                </label>
+
+                <p
+                    class="muted"
+                    style="margin-top:14px;font-size:12px"
+                >
+                    Reminder preferences are simulated.
+                </p>
+
+                <div style="margin-top:20px">
+                    ${button(
+                        "Reset demo data",
+                        "reset",
+                        "quiet danger"
+                    )}
+                </div>
+            </section>
+        </div>
+    `;
+}
+
+function editReservation(id) {
+    const reservation = reservations.find(
+        item => item.id === id
+    );
+
+    if (
+        !reservation ||
+        !upcomingReservation(reservation)
+    ) {
+        return;
+    }
+
+    selected = reservation.pc;
+    bookingDate = reservation.date;
+    bookingStart = reservation.start;
+    duration = reservation.duration;
+    editing = reservation.id;
+
+    calendarMonth = new Date(
+        bookingDate + "T12:00:00Z"
+    );
+
+    chooseValidStart();
+
+    go("book");
+}
+
+function cancelReservation(id) {
+    const reservation = reservations.find(
+        item => item.id === id
+    );
+
+    if (
+        !reservation ||
+        !upcomingReservation(reservation)
+    ) {
+        return;
+    }
+
+    if (!window.confirm("Cancel this reservation?")) {
+        return;
+    }
+
+    reservation.status = "cancelled";
+
+    saveStorage();
+    render();
+
+    showToast("Reservation cancelled.");
+}
+
+
+// ==========================================
+// APPLICATION RENDERING
+// ==========================================
+
+function render() {
+    if (page === "login") {
+        app.innerHTML = loginPage();
+        return;
+    }
+
+    const pages = {
+        find: findPage,
+        details: detailsPage,
+        book: bookingPage,
+        success: successPage,
+        reservations: reservationsPage
+    };
+
+    const currentPage = pages[page] || findPage;
+
+    app.innerHTML = `
+        ${header()}
+
+        <main class="shell">
+            ${currentPage()}
+
+            <footer class="footer">
+                <span>TEC Café · CSE 170</span>
+
+                <span>
+                    Interactive prototype · Version 3
+                </span>
+            </footer>
+        </main>
+    `;
+}
+
+
+// ==========================================
+// SEARCH EVENTS
+// ==========================================
+
+app.addEventListener("input", event => {
+    if (event.target.id === "search") {
+        searchQuery = event.target.value;
+        refreshMap();
+    }
+});
+
+
+// ==========================================
+// FORM EVENTS
+// ==========================================
+
+app.addEventListener("change", event => {
+    const target = event.target;
+
+    switch (target.id) {
+        case "status-filter":
+            statusFilter = target.value;
+            refreshMap();
             break;
-        case 'signout':
-            signed = false;
-            persist();
-            go('login');
+
+        case "computer":
+            selected = target.value;
+            chooseValidStart();
+            error = "";
+            render();
             break;
-        case 'nav':
-            if (v === 'book') {
+
+        case "start-time":
+            bookingStart = Number(target.value);
+            error = "";
+            render();
+            break;
+
+        case "duration":
+            duration = Number(target.value);
+            chooseValidStart();
+            error = "";
+            render();
+            break;
+
+        case "reminder":
+            reminder = target.checked;
+            saveStorage();
+            showToast("Reminder preference saved.");
+            break;
+    }
+});
+
+
+// ==========================================
+// BUTTON EVENTS
+// ==========================================
+
+app.addEventListener("click", event => {
+    const target = event.target.closest(
+        "[data-action]"
+    );
+
+    if (!target || target.disabled) {
+        return;
+    }
+
+    const [action, value] =
+        target.dataset.action.split(":");
+
+    switch (action) {
+        case "signin":
+            signedIn = true;
+            saveStorage();
+            go("find");
+            break;
+
+        case "signout":
+            signedIn = false;
+            saveStorage();
+            go("login");
+            break;
+
+        case "nav":
+            if (value === "book") {
                 bookAt(selected);
+            } else {
+                if (value === "reservations") {
+                    reservationTab = "upcoming";
+                }
+
+                go(value);
             }
-            else {
-                if (v === 'reservations')
-                    tab = 'upcoming';
-                go(v);
+            break;
+
+        case "refresh":
+            refreshMap();
+            updateClock();
+            showToast("Availability refreshed.");
+            break;
+
+        case "clear":
+            searchQuery = "";
+            statusFilter = "all";
+            render();
+            break;
+
+        case "pc":
+            selected = value;
+            detailDate = today();
+            go("details");
+            break;
+
+        case "detail-day": {
+            const nextDate = shiftDate(
+                detailDate,
+                Number(value)
+            );
+
+            if (nextDate >= today()) {
+                detailDate = nextDate;
+                render();
             }
+
             break;
-        case 'clear':
-            query = '';
-            availability = 'all';
-            features = 'all';
+        }
+
+        case "timeline-book":
+            bookAt(
+                selected,
+                Number(value),
+                detailDate,
+                30
+            );
+            break;
+
+        case "timeline-start":
+            bookingStart = Number(value);
+            error = "";
             render();
             break;
-        case 'refresh':
+
+        case "bookpc":
+            bookAt(selected, null, detailDate, 60);
+            break;
+
+        case "month":
+            calendarMonth = new Date(
+                Date.UTC(
+                    calendarMonth.getUTCFullYear(),
+                    calendarMonth.getUTCMonth() +
+                        Number(value),
+                    1
+                )
+            );
+
             render();
-            showToast('Demo availability refreshed');
             break;
-        case 'pc':
-            openPC(v);
-            break;
-        case 'slot':
-            bookAt(selected, Number(v), detailDate, 60);
-            break;
-        case 'bookpc':
-            bookAt(selected, undefined, detailDate);
-            break;
-        case 'detail-day':
-            detailDate = shiftDate(detailDate, Number(v));
+
+        case "date":
+            bookingDate = value;
+            chooseValidStart();
+            error = "";
             render();
             break;
-        case 'timeline-book':
-            bookAt(selected, Number(v), detailDate, 30);
+
+        case "confirm":
+            confirmReservation();
             break;
-        case 'timeline-start':
-            start = Number(v); error = ''; render();
-            break;
-        case 'walkin':
+
+        case "walkin":
             walkIn(selectedPC());
             break;
-        case 'month':
-            month = new Date(month.getFullYear(), month.getMonth() + Number(v), 1);
+
+        case "end-walkin":
+            endWalkIn(selectedPC());
+            break;
+
+        case "tab":
+            reservationTab = value;
             render();
             break;
-        case 'date':
-            date = v;
-            chooseValidStart();
-            error = '';
-            render();
+
+        case "edit":
+            editReservation(value);
             break;
-        case 'confirm': {
-            const c = selectedPC();
-            if (!slotOK(c, date, start, duration, editing)) {
-                error = 'That slot is no longer available. Choose a future, non-overlapping session (8 AM–8 PM Pacific).';
-                render();
-                break;
-            }
-            const r = { id: editing || 'TEC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(), pc: selected, date, start, duration, status: 'confirmed' };
-            reservations = reservations.filter(x => x.id !== r.id);
-            reservations.push(r);
-            persist();
-            receipt = r;
-            editing = null;
-            go('success');
+
+        case "cancel":
+            cancelReservation(value);
             break;
-        }
-        case 'tab':
-            tab = v;
-            render();
-            break;
-        case 'edit': {
-            const r = reservations.find(x => x.id === v);
-            if (!r || !upcoming(r))
-                break;
-            selected = r.pc;
-            date = r.date;
-            start = r.start;
-            duration = r.duration;
-            editing = r.id;
-            chooseValidStart();
-            month = new Date(date + 'T12:00:00');
-            go('book');
-            break;
-        }
-        case 'cancel': {
-            const r = reservations.find(x => x.id === v);
-            if (r && upcoming(r) && window.confirm('Cancel this reservation?')) {
-                r.status = 'cancelled';
-                persist();
-                render();
-                showToast('Reservation cancelled');
-            }
-            break;
-        }
-        case 'reset':
-            if (window.confirm('Clear all reservations and restore demo preferences?')) {
+
+        case "reset":
+            if (
+                window.confirm(
+                    "Clear all demo reservations and walk-ins?"
+                )
+            ) {
                 reservations = [];
                 walkins = [];
                 reminder = true;
-                persist();
-                tab = 'upcoming';
-                go('reservations');
-                showToast('Demo reset');
+                reservationTab = "upcoming";
+
+                saveStorage();
+
+                go("reservations");
+
+                showToast("Demo data reset.");
             }
             break;
     }
 });
-render();
 
-// Refresh the clock continuously and availability once a minute without interrupting inputs.
-let lastMinute = Math.floor(Date.now() / 60000);
+
+// ==========================================
+// LIVE CLOCK AND STATUS REFRESH
+// ==========================================
+
+function updateClock() {
+    document.querySelectorAll("[data-clock]")
+        .forEach(element => {
+            element.textContent = clockText();
+        });
+}
+
+setInterval(updateClock, 1000);
+
 setInterval(() => {
-    document.querySelectorAll('[data-clock]').forEach(el => { el.textContent = clockText(); });
-    const minute = Math.floor(Date.now() / 60000);
-    if (minute === lastMinute || page === 'login' || !['find', 'details', 'book', 'reservations'].includes(page)) return;
-    if (document.activeElement?.matches('input, select, summary')) return;
-    lastMinute = minute;
-    if (page === 'book' && !slotOK(selectedPC(), date, start, duration, editing)) {
-        if (start !== null) error = 'Your selected time has passed. Please review the updated selection.';
-        chooseValidStart();
+    if (page === "find") {
+        refreshMap();
     }
-    if (page === 'details' && detailDate < today()) detailDate = today();
-    render();
-}, 1000);
+
+    if (page === "details") {
+        if (detailDate < today()) {
+            detailDate = today();
+        }
+
+        render();
+    }
+
+    if (page === "book") {
+        // Avoid interrupting a user operating a
+        // booking dropdown or another input.
+
+        const focused = document.activeElement;
+
+        if (
+            focused &&
+            ["INPUT", "SELECT", "BUTTON"]
+                .includes(focused.tagName)
+        ) {
+            return;
+        }
+
+        chooseValidStart();
+        render();
+    }
+}, 30000);
+
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+render();
