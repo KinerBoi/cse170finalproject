@@ -1,0 +1,511 @@
+
+/* ==========================================
+   CLEANER INTERFACE
+   ========================================== */
+
+.pagehead {
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.pagehead .live-clock {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.pagehead h1 {
+    margin: 0;
+}
+
+.cafe-heading {
+    margin-bottom: 16px;
+}
+
+.cafe-heading h2 {
+    margin: 0;
+}
+
+.cafe-metrics {
+    margin-bottom: 18px;
+}
+
+.cafe-metric {
+    padding: 14px;
+}
+
+.cafe-card .station {
+    min-height: 100px;
+}
+
+.dashboard-toolbar {
+    padding: 15px 18px;
+    margin-bottom: 18px;
+}
+
+.toolbar-actions {
+    margin-top: 3px;
+}
+
+.dashboard-legend {
+    margin-bottom: 18px;
+}
+
+
+/* ==========================================
+   UNIFIED BOOKING INTERFACE
+   ========================================== */
+
+.unified-booking {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 0.95fr)
+        minmax(0, 1.05fr);
+
+    align-items: start;
+    gap: 20px;
+}
+
+.booking-fields {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.computer-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.computer-heading h2 {
+    font-size: 21px;
+}
+
+.computer-heading small {
+    display: block;
+    margin-top: 2px;
+}
+
+.computer-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    color: var(--muted);
+
+    padding: 3px 0 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.computer-location svg {
+    flex-shrink: 0;
+    color: var(--gold);
+}
+
+.games-heading {
+    margin-top: 19px;
+}
+
+.computer-info .games {
+    margin-top: 12px;
+}
+
+.computer-info .game {
+    font-size: 12px;
+    padding: 9px 12px;
+}
+
+.checkin-control {
+    margin-top: 20px;
+}
+
+.booking-review .summary {
+    margin-top: 6px;
+}
+
+
+/* ==========================================
+   LINEAR SCHEDULE
+   ========================================== */
+
+.schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    position: relative;
+
+    max-height: 350px;
+    overflow-y: auto;
+
+    padding: 3px 9px 3px 3px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #42536b var(--input);
+}
+
+.schedule-row {
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    min-height: 45px;
+    padding: 10px 13px;
+
+    background: var(--status-bg);
+    border: 1px solid var(--status-border);
+    border-radius: 9px;
+
+    color: var(--text);
+    text-align: left;
+
+    transition:
+        border-color 150ms,
+        background 150ms;
+}
+
+.schedule-time {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.schedule-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--status);
+
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.schedule-status i {
+    height: 7px;
+    width: 7px;
+
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.schedule-row:hover:not(:disabled) {
+    border-color: var(--gold);
+}
+
+.schedule-row:disabled {
+    cursor: not-allowed;
+}
+
+.schedule-row.elapsed {
+    opacity: 0.55;
+}
+
+.schedule-row.current-row {
+    border-left: 3px solid var(--gold);
+}
+
+.schedule-row.chosen-row {
+    background: #3a3021;
+    border-color: var(--gold);
+}
+
+.schedule-row.chosen-row .schedule-status {
+    color: var(--gold);
+}
+
+.schedule-message {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+
+/* ==========================================
+   LOGIN LAYOUT SELECTOR
+   ========================================== */
+
+.login-layout-options {
+    margin-top: 28px;
+}
+
+.login-layout-options h3 {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.layout-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.layout-selector button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+
+    padding: 17px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--panel);
+    color: var(--muted);
+
+    font-weight: 650;
+}
+
+.layout-selector button:hover {
+    border-color: var(--gold);
+}
+
+.layout-selector .selected-layout {
+    border-color: var(--gold);
+    background: #30291e;
+    color: var(--gold);
+}
+
+.login-disclaimer {
+    display: block;
+    margin-top: 22px;
+
+    font-size: 10px;
+    text-align: center;
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   PHONE LAYOUT PREVIEW
+   ========================================== */
+
+#app.phone-layout {
+    width: 100%;
+    max-width: 430px;
+
+    margin: 0 auto;
+    min-height: 100dvh;
+
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+
+    background: var(--bg);
+}
+
+.phone-layout .header-inner {
+    padding: 13px 14px;
+
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.phone-layout .nav {
+    order: 3;
+    width: 100%;
+}
+
+.phone-layout .nav button {
+    flex: 1;
+    padding: 10px 5px;
+    font-size: 12px;
+}
+
+.phone-layout .avatar {
+    display: none;
+}
+
+.phone-layout .brandmark {
+    height: 38px;
+    width: 38px;
+}
+
+.phone-layout .brand strong {
+    font-size: 16px;
+}
+
+.phone-layout .shell {
+    padding: 21px 14px;
+}
+
+.phone-layout .pagehead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.phone-layout .pagehead h1 {
+    font-size: 28px;
+}
+
+.phone-layout .cafe-grid,
+.phone-layout .unified-booking,
+.phone-layout .grid,
+.phone-layout .filters {
+    grid-template-columns: 1fr;
+}
+
+.phone-layout .card {
+    padding: 16px;
+}
+
+.phone-layout .cafe-heading h2 {
+    font-size: 24px;
+}
+
+.phone-layout .cafe-metrics {
+    gap: 8px;
+}
+
+.phone-layout .cafe-metric {
+    padding: 12px;
+}
+
+.phone-layout .cafe-metric strong {
+    font-size: 29px;
+}
+
+.phone-layout .floor {
+    padding: 12px;
+}
+
+.phone-layout .stations {
+    gap: 7px;
+}
+
+.phone-layout .station {
+    min-height: 92px;
+}
+
+.phone-layout .station strong {
+    font-size: 12px;
+}
+
+.phone-layout .station small {
+    font-size: 10px;
+}
+
+.phone-layout .schedule-list {
+    max-height: 330px;
+}
+
+.phone-layout .schedule-row {
+    min-height: 46px;
+}
+
+.phone-layout .booking-fields {
+    gap: 9px;
+}
+
+.phone-layout .booking-fields input,
+.phone-layout .booking-fields select {
+    min-width: 0;
+    font-size: 12px;
+    padding: 9px;
+}
+
+.phone-layout .computer-info .game {
+    font-size: 11px;
+}
+
+.phone-layout .login {
+    grid-template-columns: 1fr;
+    min-height: 100dvh;
+    align-content: start;
+}
+
+.phone-layout .login-hero {
+    min-height: auto;
+    padding: 22px 20px;
+
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.phone-layout .login-hero .hero-copy {
+    display: none;
+}
+
+.phone-layout .login-form {
+    display: block;
+    padding: 28px 22px;
+}
+
+.phone-layout .login-form > div {
+    width: 100%;
+}
+
+
+/* ==========================================
+   RESPONSIVE WEBSITE LAYOUT
+   ========================================== */
+
+@media (max-width: 850px) {
+
+    .unified-booking {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-list {
+        max-height: 340px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .pagehead {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .booking-fields {
+        gap: 9px;
+    }
+
+    .booking-fields input,
+    .booking-fields select {
+        font-size: 12px;
+        padding: 9px;
+        min-width: 0;
+    }
+
+    .login-hero {
+        min-height: auto;
+        padding: 22px;
+    }
+
+    .login-hero .hero-copy {
+        display: none;
+    }
+
+    .login-form {
+        padding: 26px 22px;
+    }
+
+    #app.phone-layout {
+        border: none;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .schedule-row {
+        transition: none;
+    }
+
+}
