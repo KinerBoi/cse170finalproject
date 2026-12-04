@@ -1116,3 +1116,159 @@ app.addEventListener("change", event => {
 // ==========================================
 
 render();
+
+// ==========================================
+// VERSION 8: PHYSICAL LAYOUT MAPS FOR TEC 1 + TEC 2
+// Paste this at the VERY BOTTOM of interface.js
+// ==========================================
+
+function planStation(computer, positionClass, extraClass = "") {
+    if (!computer) {
+        return "";
+    }
+
+    const status = currentStatus(computer);
+    const disabled = !matchesFilter(computer);
+
+    return `
+        <button
+            class="station plan-station ${positionClass} ${extraClass} ${status}"
+            data-action="pc:${computer.id}"
+            ${disabled ? "disabled" : ""}
+            aria-label="${computer.id}, ${status}"
+        >
+            ${icon("monitor", 22)}
+
+            <strong>${computer.id}</strong>
+
+            <small>${capitalize(status)}</small>
+        </button>
+    `;
+}
+
+function tec1PhysicalMap(cafe) {
+    const stations = cafeComputers(cafe);
+    const byId = Object.fromEntries(
+        stations.map(computer => [computer.id, computer])
+    );
+
+    return `
+        <div class="floor tec-floor tec1-floor">
+
+            <div class="plan-caption">
+                Based on the TEC 1 glass-atrium layout
+            </div>
+
+            <div class="tec1-glass-wall"></div>
+
+            <div class="tec1-sign">
+                <strong>TEC 1</strong>
+                <span>Triton Esports Center</span>
+            </div>
+
+            <div class="tec1-window-label">Glass wall / exterior view</div>
+
+            <div class="tec1-main-row-label">Main PC area</div>
+
+            <div class="tec1-lounge">
+                <span>Lounge seating</span>
+            </div>
+
+            <div class="tec1-high-top tec1-table-a"></div>
+            <div class="tec1-high-top tec1-table-b"></div>
+            <div class="tec1-high-top tec1-table-c"></div>
+
+            ${planStation(byId["TEC-11"], "tec1-p11")}
+            ${planStation(byId["TEC-12"], "tec1-p12")}
+            ${planStation(byId["TEC-13"], "tec1-p13")}
+            ${planStation(byId["TEC-14"], "tec1-p14")}
+            ${planStation(byId["TEC-15"], "tec1-p15")}
+            ${planStation(byId["TEC-16"], "tec1-p16")}
+
+            <div class="floor-bottom">
+                <span>↓ Entrance / lounge</span>
+                <span>Open study / tables</span>
+            </div>
+
+        </div>
+
+        ${
+            stations.some(matchesFilter)
+                ? ""
+                : `
+                    <p class="no-matches">
+                        No matching computers here.
+                    </p>
+                `
+        }
+    `;
+}
+
+function tec2PhysicalMap(cafe) {
+    const stations = cafeComputers(cafe);
+    const byId = Object.fromEntries(
+        stations.map(computer => [computer.id, computer])
+    );
+
+    return `
+        <div class="floor tec-floor tec2-floor">
+
+            <div class="plan-caption">
+                Based on the TEC 2 gaming lounge layout
+            </div>
+
+            <div class="tec2-window-wall"></div>
+            <div class="tec2-window-label">Windows</div>
+
+            <div class="tec2-mural">
+                <span>Triton mural wall</span>
+            </div>
+
+            <div class="tec2-stage">
+                <span>Raised side platform</span>
+            </div>
+
+            <div class="tec2-couch">
+                <span>Blue couch / console lounge</span>
+            </div>
+
+            <div class="tec2-open-floor"></div>
+
+            <div class="tec2-cluster-label">Main gaming rows</div>
+
+            ${planStation(byId["TEC-21"], "tec2-p21")}
+            ${planStation(byId["TEC-22"], "tec2-p22")}
+            ${planStation(byId["TEC-23"], "tec2-p23")}
+            ${planStation(byId["TEC-24"], "tec2-p24")}
+            ${planStation(byId["TEC-25"], "tec2-p25")}
+            ${planStation(byId["TEC-26"], "tec2-p26")}
+
+            <div class="floor-bottom">
+                <span>↓ Entrance</span>
+                <span>Display wall / side row</span>
+            </div>
+
+        </div>
+
+        ${
+            stations.some(matchesFilter)
+                ? ""
+                : `
+                    <p class="no-matches">
+                        No matching computers here.
+                    </p>
+                `
+        }
+    `;
+}
+
+floorMap = function (cafe) {
+    if (cafe.id === "tec2") {
+        return tec2PhysicalMap(cafe);
+    }
+
+    return tec1PhysicalMap(cafe);
+};
+
+// Re-render so the new maps appear immediately.
+render();

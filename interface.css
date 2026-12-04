@@ -509,3 +509,793 @@
     }
 
 }
+
+/* ==========================================
+   VERSION 8: PHYSICAL MAPS FOR TEC 1 + TEC 2
+   Paste this at the VERY BOTTOM of interface.css
+   ========================================== */
+
+.tec-floor {
+    position: relative;
+    min-height: 430px;
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)),
+        linear-gradient(135deg, #12203a, #101a2d);
+}
+
+.plan-caption {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    z-index: 2;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.plan-station {
+    position: absolute;
+    z-index: 3;
+
+    width: 110px;
+    min-height: 84px;
+    padding: 10px 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.plan-station strong {
+    font-size: 13px;
+    line-height: 1.1;
+}
+
+.plan-station small {
+    font-size: 10px;
+    line-height: 1.1;
+}
+
+.plan-station svg {
+    opacity: 0.95;
+}
+
+.plan-station:disabled {
+    opacity: 0.35;
+}
+
+.tec-floor .floor-bottom {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 12px;
+    z-index: 2;
+
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.tec-floor .floor-bottom span {
+    white-space: nowrap;
+}
+
+.tec1-floor,
+.tec2-floor {
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+}
+
+/* ==========================================
+   TEC 1
+   ========================================== */
+
+.tec1-floor {
+    background:
+        radial-gradient(circle at 20% 14%, rgba(142, 198, 255, 0.18), transparent 32%),
+        linear-gradient(180deg, rgba(185, 214, 255, 0.06), rgba(255,255,255,0.01) 35%),
+        linear-gradient(135deg, #13233a, #0f1a2d);
+}
+
+.tec1-glass-wall {
+    position: absolute;
+    top: 42px;
+    left: 14px;
+    right: 14px;
+    height: 92px;
+
+    border-radius: 18px 18px 10px 10px;
+    border: 1px solid rgba(195, 228, 255, 0.35);
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(205, 232, 255, 0.16) 0px,
+            rgba(205, 232, 255, 0.16) 2px,
+            transparent 2px,
+            transparent 86px
+        ),
+        linear-gradient(180deg, rgba(198, 231, 255, 0.14), rgba(198, 231, 255, 0.05));
+}
+
+.tec1-window-label,
+.tec1-main-row-label {
+    position: absolute;
+    z-index: 2;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b9d4f4;
+}
+
+.tec1-window-label {
+    top: 48px;
+    left: 28px;
+}
+
+.tec1-main-row-label {
+    top: 154px;
+    left: 28px;
+}
+
+.tec1-sign {
+    position: absolute;
+    top: 56px;
+    right: 30px;
+    z-index: 2;
+
+    min-width: 148px;
+    padding: 12px 14px;
+    border-radius: 14px;
+
+    background: rgba(8, 12, 20, 0.56);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(4px);
+}
+
+.tec1-sign strong {
+    display: block;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--gold);
+}
+
+.tec1-sign span {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #d9e6f5;
+}
+
+.tec1-lounge {
+    position: absolute;
+    left: 24px;
+    bottom: 56px;
+    width: 210px;
+    height: 92px;
+    z-index: 1;
+
+    border-radius: 70px;
+    border: 1px solid rgba(121, 191, 250, 0.28);
+    background: linear-gradient(135deg, rgba(96, 175, 255, 0.18), rgba(76, 205, 255, 0.10));
+}
+
+.tec1-lounge span {
+    position: absolute;
+    left: 22px;
+    top: 34px;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #a4d5ff;
+}
+
+.tec1-high-top {
+    position: absolute;
+    z-index: 1;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #444957, #232a39);
+    border: 2px solid rgba(255,255,255,0.08);
+}
+
+.tec1-table-a {
+    right: 154px;
+    bottom: 96px;
+}
+
+.tec1-table-b {
+    right: 84px;
+    bottom: 62px;
+}
+
+.tec1-table-c {
+    right: 214px;
+    bottom: 42px;
+}
+
+.tec1-p11 {
+    top: 166px;
+    left: 34px;
+}
+
+.tec1-p12 {
+    top: 166px;
+    left: 172px;
+}
+
+.tec1-p13 {
+    top: 166px;
+    right: 36px;
+}
+
+.tec1-p14 {
+    top: 272px;
+    left: 126px;
+}
+
+.tec1-p15 {
+    top: 272px;
+    left: 270px;
+}
+
+.tec1-p16 {
+    top: 272px;
+    right: 90px;
+}
+
+/* ==========================================
+   TEC 2
+   ========================================== */
+
+.tec2-floor {
+    background:
+        radial-gradient(circle at 25% 50%, rgba(52, 141, 255, 0.09), transparent 30%),
+        linear-gradient(135deg, #0f1728, #0d1422);
+}
+
+.tec2-window-wall {
+    position: absolute;
+    top: 42px;
+    left: 14px;
+    width: 86px;
+    bottom: 38px;
+
+    border-radius: 16px 8px 8px 16px;
+    border: 1px solid rgba(195, 228, 255, 0.24);
+
+    background:
+        repeating-linear-gradient(
+            180deg,
+            rgba(205, 232, 255, 0.14) 0px,
+            rgba(205, 232, 255, 0.14) 2px,
+            transparent 2px,
+            transparent 58px
+        ),
+        linear-gradient(90deg, rgba(195, 228, 255, 0.12), rgba(195, 228, 255, 0.05));
+}
+
+.tec2-window-label,
+.tec2-cluster-label {
+    position: absolute;
+    z-index: 2;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b9d4f4;
+}
+
+.tec2-window-label {
+    left: 24px;
+    top: 48px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.tec2-cluster-label {
+    left: 126px;
+    top: 68px;
+}
+
+.tec2-mural {
+    position: absolute;
+    top: 42px;
+    left: 114px;
+    right: 142px;
+    height: 74px;
+    z-index: 1;
+
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+
+    background:
+        radial-gradient(circle at 18% 52%, rgba(247, 199, 120, 0.95) 0 9%, transparent 10%),
+        radial-gradient(circle at 26% 55%, rgba(49, 143, 255, 0.95) 0 18%, transparent 19%),
+        radial-gradient(circle at 35% 56%, rgba(39, 203, 255, 0.82) 0 18%, transparent 19%),
+        radial-gradient(circle at 48% 58%, rgba(109, 137, 178, 0.88) 0 18%, transparent 19%),
+        linear-gradient(135deg, #17355d, #11386d 38%, #1767a2 72%, #15324d);
+}
+
+.tec2-mural span {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.82);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.tec2-stage {
+    position: absolute;
+    top: 40px;
+    right: 20px;
+    width: 108px;
+    height: 308px;
+    z-index: 1;
+
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: linear-gradient(180deg, rgba(75, 90, 112, 0.32), rgba(48, 58, 75, 0.18));
+}
+
+.tec2-stage span {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    transform: translateX(-50%) rotate(90deg);
+    transform-origin: center;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #dce6f5;
+    white-space: nowrap;
+}
+
+.tec2-couch {
+    position: absolute;
+    left: 112px;
+    bottom: 54px;
+    width: 200px;
+    height: 62px;
+    z-index: 1;
+
+    border-radius: 40px;
+    border: 1px solid rgba(87, 180, 255, 0.28);
+    background: linear-gradient(135deg, rgba(76, 209, 255, 0.18), rgba(96, 150, 255, 0.10));
+}
+
+.tec2-couch span {
+    position: absolute;
+    left: 18px;
+    top: 22px;
+
+    font-size: 11px;
+    font-weight: 700;
+    color: #9fd8ff;
+}
+
+.tec2-open-floor {
+    position: absolute;
+    left: 100px;
+    right: 136px;
+    bottom: 30px;
+    height: 90px;
+    z-index: 0;
+
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.03));
+}
+
+.tec2-p21 {
+    top: 146px;
+    left: 124px;
+}
+
+.tec2-p22 {
+    top: 146px;
+    left: 258px;
+}
+
+.tec2-p23 {
+    top: 146px;
+    left: 392px;
+}
+
+.tec2-p24 {
+    top: 114px;
+    right: 24px;
+}
+
+.tec2-p25 {
+    top: 208px;
+    right: 24px;
+}
+
+.tec2-p26 {
+    top: 302px;
+    right: 24px;
+}
+
+/* ==========================================
+   MAP BUTTON TUNING
+   ========================================== */
+
+.tec-floor .station.available {
+    background: rgba(34, 96, 68, 0.72);
+}
+
+.tec-floor .station.occupied {
+    background: rgba(94, 45, 53, 0.8);
+}
+
+.tec-floor .station.reserved {
+    background: rgba(110, 85, 33, 0.8);
+}
+
+.tec-floor .station:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--gold);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.tec-floor .station {
+    transition:
+        transform 150ms ease,
+        box-shadow 150ms ease,
+        border-color 150ms ease;
+}
+
+/* ==========================================
+   PHONE / SMALL SCREEN ADJUSTMENTS
+   ========================================== */
+
+@media (max-width: 900px) {
+    .tec-floor {
+        min-height: 520px;
+    }
+
+    .plan-station {
+        width: 96px;
+        min-height: 78px;
+        padding: 9px 7px;
+    }
+
+    .plan-station strong {
+        font-size: 12px;
+    }
+
+    .plan-station small {
+        font-size: 9px;
+    }
+
+    .tec1-p11 {
+        top: 170px;
+        left: 20px;
+    }
+
+    .tec1-p12 {
+        top: 170px;
+        left: 132px;
+    }
+
+    .tec1-p13 {
+        top: 170px;
+        right: 20px;
+    }
+
+    .tec1-p14 {
+        top: 278px;
+        left: 84px;
+    }
+
+    .tec1-p15 {
+        top: 278px;
+        left: 200px;
+    }
+
+    .tec1-p16 {
+        top: 278px;
+        right: 54px;
+    }
+
+    .tec1-lounge {
+        width: 170px;
+        height: 78px;
+        left: 20px;
+        bottom: 58px;
+    }
+
+    .tec1-lounge span {
+        top: 28px;
+        left: 18px;
+        font-size: 11px;
+    }
+
+    .tec1-high-top {
+        width: 42px;
+        height: 42px;
+    }
+
+    .tec1-table-a {
+        right: 120px;
+        bottom: 92px;
+    }
+
+    .tec1-table-b {
+        right: 66px;
+        bottom: 64px;
+    }
+
+    .tec1-table-c {
+        right: 170px;
+        bottom: 44px;
+    }
+
+    .tec2-window-wall {
+        width: 64px;
+    }
+
+    .tec2-mural {
+        left: 92px;
+        right: 122px;
+    }
+
+    .tec2-stage {
+        width: 92px;
+        right: 16px;
+    }
+
+    .tec2-couch {
+        left: 92px;
+        width: 162px;
+        height: 54px;
+    }
+
+    .tec2-couch span {
+        top: 18px;
+        left: 14px;
+        font-size: 10px;
+    }
+
+    .tec2-p21 {
+        top: 148px;
+        left: 96px;
+    }
+
+    .tec2-p22 {
+        top: 148px;
+        left: 205px;
+    }
+
+    .tec2-p23 {
+        top: 148px;
+        left: 314px;
+    }
+
+    .tec2-p24 {
+        top: 116px;
+        right: 14px;
+    }
+
+    .tec2-p25 {
+        top: 206px;
+        right: 14px;
+    }
+
+    .tec2-p26 {
+        top: 296px;
+        right: 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .tec-floor {
+        min-height: 540px;
+        padding: 16px;
+    }
+
+    .plan-caption {
+        top: 12px;
+        left: 14px;
+        font-size: 9px;
+    }
+
+    .plan-station {
+        width: 86px;
+        min-height: 72px;
+    }
+
+    .tec-floor .floor-bottom {
+        left: 14px;
+        right: 14px;
+        bottom: 10px;
+        font-size: 10px;
+    }
+
+    .tec1-glass-wall {
+        left: 10px;
+        right: 10px;
+        top: 38px;
+        height: 84px;
+    }
+
+    .tec1-sign {
+        right: 18px;
+        top: 52px;
+        min-width: 126px;
+        padding: 10px 12px;
+    }
+
+    .tec1-sign strong {
+        font-size: 20px;
+    }
+
+    .tec1-sign span {
+        font-size: 10px;
+    }
+
+    .tec1-p11 {
+        top: 158px;
+        left: 14px;
+    }
+
+    .tec1-p12 {
+        top: 158px;
+        left: 112px;
+    }
+
+    .tec1-p13 {
+        top: 158px;
+        right: 14px;
+    }
+
+    .tec1-p14 {
+        top: 256px;
+        left: 58px;
+    }
+
+    .tec1-p15 {
+        top: 256px;
+        left: 164px;
+    }
+
+    .tec1-p16 {
+        top: 256px;
+        right: 44px;
+    }
+
+    .tec1-lounge {
+        left: 14px;
+        bottom: 62px;
+        width: 148px;
+        height: 70px;
+    }
+
+    .tec1-lounge span {
+        font-size: 10px;
+        left: 16px;
+        top: 26px;
+    }
+
+    .tec1-high-top {
+        width: 34px;
+        height: 34px;
+    }
+
+    .tec1-table-a {
+        right: 90px;
+        bottom: 94px;
+    }
+
+    .tec1-table-b {
+        right: 42px;
+        bottom: 66px;
+    }
+
+    .tec1-table-c {
+        right: 132px;
+        bottom: 48px;
+    }
+
+    .tec2-window-wall {
+        width: 52px;
+        left: 10px;
+        top: 38px;
+        bottom: 36px;
+    }
+
+    .tec2-window-label {
+        left: 18px;
+        top: 46px;
+        font-size: 9px;
+    }
+
+    .tec2-cluster-label {
+        left: 76px;
+        top: 64px;
+        font-size: 9px;
+    }
+
+    .tec2-mural {
+        left: 74px;
+        right: 102px;
+        top: 38px;
+        height: 66px;
+    }
+
+    .tec2-stage {
+        right: 12px;
+        top: 38px;
+        width: 80px;
+        height: 300px;
+    }
+
+    .tec2-stage span {
+        font-size: 9px;
+    }
+
+    .tec2-couch {
+        left: 74px;
+        bottom: 60px;
+        width: 136px;
+        height: 48px;
+    }
+
+    .tec2-couch span {
+        font-size: 9px;
+        top: 16px;
+        left: 12px;
+    }
+
+    .tec2-p21 {
+        top: 132px;
+        left: 76px;
+    }
+
+    .tec2-p22 {
+        top: 132px;
+        left: 172px;
+    }
+
+    .tec2-p23 {
+        top: 132px;
+        left: 268px;
+    }
+
+    .tec2-p24 {
+        top: 106px;
+        right: 10px;
+    }
+
+    .tec2-p25 {
+        top: 194px;
+        right: 10px;
+    }
+
+    .tec2-p26 {
+        top: 282px;
+        right: 10px;
+    }
+}
