@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ==========================================
@@ -1115,160 +1114,203 @@ app.addEventListener("change", event => {
 // START UPDATED INTERFACE
 // ==========================================
 
-render();
-
 // ==========================================
-// VERSION 8: PHYSICAL LAYOUT MAPS FOR TEC 1 + TEC 2
-// Paste this at the VERY BOTTOM of interface.js
+// VERSION 9: RESPONSIVE INTERACTIVE FLOOR PLANS
 // ==========================================
 
-function planStation(computer, positionClass, extraClass = "") {
-    if (!computer) {
-        return "";
-    }
-
+// Workstation data stays in app.js. The layouts use CSS grid,
+// so no computer can drift over a wall or another computer.
+function mapStation(computer, expanded = false) {
     const status = currentStatus(computer);
-    const disabled = !matchesFilter(computer);
+    const label = `${computer.id}, ${capitalize(status)}`;
+    const enabled = matchesFilter(computer);
 
     return `
-        <button
-            class="station plan-station ${positionClass} ${extraClass} ${status}"
-            data-action="pc:${computer.id}"
-            ${disabled ? "disabled" : ""}
-            aria-label="${computer.id}, ${status}"
-        >
-            ${icon("monitor", 22)}
-
-            <strong>${computer.id}</strong>
-
-            <small>${capitalize(status)}</small>
-        </button>
-    `;
+        <button type="button"
+            class="map-seat ${status}"
+            ${expanded ? `data-map-pc="${computer.id}"` : `data-action="pc:${computer.id}"`}
+            ${enabled ? "" : "disabled"}
+            aria-label="${escapeHTML(label)}"
+            title="${escapeHTML(label)}">
+            ${icon("monitor", 24)}
+            <strong>${escapeHTML(computer.id)}</strong>
+            <span class="map-seat-status">${capitalize(status)}</span>
+        </button>`;
 }
 
-function tec1PhysicalMap(cafe) {
-    const stations = cafeComputers(cafe);
-    const byId = Object.fromEntries(
-        stations.map(computer => [computer.id, computer])
-    );
-
-    return `
-        <div class="floor tec-floor tec1-floor">
-
-            <div class="plan-caption">
-                Based on the TEC 1 glass-atrium layout
-            </div>
-
-            <div class="tec1-glass-wall"></div>
-
-            <div class="tec1-sign">
-                <strong>TEC 1</strong>
-                <span>Triton Esports Center</span>
-            </div>
-
-            <div class="tec1-window-label">Glass wall / exterior view</div>
-
-            <div class="tec1-main-row-label">Main PC area</div>
-
-            <div class="tec1-lounge">
-                <span>Lounge seating</span>
-            </div>
-
-            <div class="tec1-high-top tec1-table-a"></div>
-            <div class="tec1-high-top tec1-table-b"></div>
-            <div class="tec1-high-top tec1-table-c"></div>
-
-            ${planStation(byId["TEC-11"], "tec1-p11")}
-            ${planStation(byId["TEC-12"], "tec1-p12")}
-            ${planStation(byId["TEC-13"], "tec1-p13")}
-            ${planStation(byId["TEC-14"], "tec1-p14")}
-            ${planStation(byId["TEC-15"], "tec1-p15")}
-            ${planStation(byId["TEC-16"], "tec1-p16")}
-
-            <div class="floor-bottom">
-                <span>↓ Entrance / lounge</span>
-                <span>Open study / tables</span>
-            </div>
-
-        </div>
-
-        ${
-            stations.some(matchesFilter)
-                ? ""
-                : `
-                    <p class="no-matches">
-                        No matching computers here.
-                    </p>
-                `
-        }
-    `;
+function mapDesk(stations, expanded) {
+    return `<div class="map-desk">
+        ${stations.map(computer => mapStation(computer, expanded)).join("")}
+    </div>`;
 }
 
-function tec2PhysicalMap(cafe) {
-    const stations = cafeComputers(cafe);
-    const byId = Object.fromEntries(
-        stations.map(computer => [computer.id, computer])
-    );
+function tec1Plan(stations, expanded) {
+    const middle = Math.ceil(stations.length / 2);
+    return `
+        <div class="room-plan atrium-plan">
+            <div class="atrium-windows" aria-hidden="true"></div>
+            <div class="atrium-core">
+                <div class="atrium-banner"><strong>TEC</strong><span>Glass atrium</span></div>
+                <div class="pc-zone">
+                    ${mapDesk(stations.slice(0, middle), expanded)}
+                    ${mapDesk(stations.slice(middle), expanded)}
+                </div>
+                <div class="atrium-social">
+                    <div class="atrium-sofa" aria-hidden="true"><i></i><i></i></div>
+                    <div class="atrium-tables" aria-hidden="true"><i></i><i></i></div>
+                    <span class="room-label">Lounge &amp; tables</span>
+                </div>
+            </div>
+            <div class="atrium-windows" aria-hidden="true"></div>
+            <div class="room-entry">↑ Entrance</div>
+        </div>`;
+}
+
+function tec2Plan(stations, expanded) {
+    // Six existing prototype computers: four in the central area,
+    // two on the raised platform. Additional inventory is not invented.
+    const mainCount = Math.ceil(stations.length * 2 / 3);
+    const main = stations.slice(0, mainCount);
+    const middle = Math.ceil(main.length / 2);
+    const side = stations.slice(mainCount);
 
     return `
-        <div class="floor tec-floor tec2-floor">
-
-            <div class="plan-caption">
-                Based on the TEC 2 gaming lounge layout
+        <div class="room-plan arena-plan">
+            <div class="arena-windows" aria-hidden="true"></div>
+            <div class="arena-main">
+                <div class="triton-mural">
+                    <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M-10 32 Q65 -12 145 26 T310 18 M-10 43 Q65 -1 145 37 T310 29 M-10 54 Q65 10 145 48 T310 40" fill="none" stroke="#48a9d3" stroke-width="3"/>
+                    </svg>
+                    <span>Triton mural</span>
+                </div>
+                <div class="pc-zone">
+                    ${mapDesk(main.slice(0, middle), expanded)}
+                    ${mapDesk(main.slice(middle), expanded)}
+                </div>
+                <div class="console-zone">
+                    <div class="console-sofas" aria-hidden="true"><i></i><i></i></div>
+                    <div class="console-table" aria-hidden="true"><i></i></div>
+                    <span class="room-label">Console lounge</span>
+                </div>
             </div>
-
-            <div class="tec2-window-wall"></div>
-            <div class="tec2-window-label">Windows</div>
-
-            <div class="tec2-mural">
-                <span>Triton mural wall</span>
+            <div class="arena-platform">
+                <span class="room-label">Display wall</span>
+                <div class="platform-desks">
+                    ${side.map(computer => mapStation(computer, expanded)).join("")}
+                </div>
             </div>
+            <div class="room-entry">↑ Entrance</div>
+        </div>`;
+}
 
-            <div class="tec2-stage">
-                <span>Raised side platform</span>
-            </div>
-
-            <div class="tec2-couch">
-                <span>Blue couch / console lounge</span>
-            </div>
-
-            <div class="tec2-open-floor"></div>
-
-            <div class="tec2-cluster-label">Main gaming rows</div>
-
-            ${planStation(byId["TEC-21"], "tec2-p21")}
-            ${planStation(byId["TEC-22"], "tec2-p22")}
-            ${planStation(byId["TEC-23"], "tec2-p23")}
-            ${planStation(byId["TEC-24"], "tec2-p24")}
-            ${planStation(byId["TEC-25"], "tec2-p25")}
-            ${planStation(byId["TEC-26"], "tec2-p26")}
-
-            <div class="floor-bottom">
-                <span>↓ Entrance</span>
-                <span>Display wall / side row</span>
-            </div>
-
-        </div>
-
-        ${
-            stations.some(matchesFilter)
-                ? ""
-                : `
-                    <p class="no-matches">
-                        No matching computers here.
-                    </p>
-                `
-        }
-    `;
+function physicalPlan(cafe, expanded = false) {
+    const stations = cafeComputers(cafe);
+    const plan = cafe.id === "tec2"
+        ? tec2Plan(stations, expanded)
+        : tec1Plan(stations, expanded);
+    return plan + (stations.some(matchesFilter) ? "" :
+        '<p class="no-matches">No matching computers.</p>');
 }
 
 floorMap = function (cafe) {
-    if (cafe.id === "tec2") {
-        return tec2PhysicalMap(cafe);
-    }
-
-    return tec1PhysicalMap(cafe);
+    return physicalPlan(cafe);
 };
 
-// Re-render so the new maps appear immediately.
+cafeCard = function (cafe) {
+    const open = isOpen(cafe.id);
+    return `
+        <section class="card cafe-card final-cafe-card">
+            <div class="cafe-heading">
+                <h2>${cafe.name}</h2>
+                <span class="cafe-open-status ${open ? "is-open" : ""}">
+                    ${open ? "Open" : "Closed"}
+                </span>
+            </div>
+            ${cafeMetrics(cafe)}
+            ${floorMap(cafe)}
+            <button type="button" class="btn secondary wide expand-plan"
+                data-expand-plan="${cafe.id}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+                Expand map
+            </button>
+        </section>`;
+};
+
+// Native dialog provides Escape handling, keyboard focus trapping,
+// and a modal backdrop without modifying the existing booking flow.
+const floorDialog = document.createElement("dialog");
+floorDialog.className = "floor-dialog";
+floorDialog.setAttribute("aria-labelledby", "floor-dialog-title");
+document.body.appendChild(floorDialog);
+let expandedCafe = null;
+let expandedFrom = null;
+
+function updateExpandedPlan() {
+    if (!floorDialog.open || !expandedCafe) return;
+    const currentFocus = document.activeElement?.dataset.mapPc;
+    const content = floorDialog.querySelector(".floor-dialog-content");
+    if (!content) return;
+    content.innerHTML = physicalPlan(expandedCafe, true);
+    if (currentFocus) {
+        const next = Array.from(content.querySelectorAll("[data-map-pc]"))
+            .find(el => el.dataset.mapPc === currentFocus && !el.disabled);
+        (next || floorDialog.querySelector(".floor-dialog-close"))?.focus();
+    }
+}
+
+function openFloorPlan(cafeId) {
+    const cafe = cafes.find(item => item.id === cafeId);
+    if (!cafe || floorDialog.open) return;
+    expandedCafe = cafe;
+    expandedFrom = cafeId;
+    floorDialog.classList.toggle("phone-dialog", tecLayout === "phone");
+    floorDialog.innerHTML = `
+        <div class="floor-dialog-head">
+            <div><h2 id="floor-dialog-title">${cafe.name}</h2><p>Choose a computer</p></div>
+            <button type="button" class="floor-dialog-close" aria-label="Close map" autofocus>×</button>
+        </div>
+        <div class="floor-dialog-content">${physicalPlan(cafe, true)}</div>
+        <div class="floor-dialog-legend">${mapLegend()}</div>`;
+    floorDialog.showModal();
+    document.body.classList.add("floor-dialog-open");
+}
+
+app.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-expand-plan]");
+    if (trigger) openFloorPlan(trigger.dataset.expandPlan);
+});
+
+floorDialog.addEventListener("click", event => {
+    if (event.target === floorDialog || event.target.closest(".floor-dialog-close")) {
+        floorDialog.close();
+        return;
+    }
+    const station = event.target.closest("[data-map-pc]");
+    if (!station || station.disabled) return;
+    const computer = computers.find(item => item.id === station.dataset.mapPc);
+    if (!computer || !matchesFilter(computer)) return;
+    expandedFrom = null;
+    floorDialog.close();
+    bookAt(computer.id);
+});
+
+floorDialog.addEventListener("close", () => {
+    document.body.classList.remove("floor-dialog-open");
+    expandedCafe = null;
+    const previous = expandedFrom;
+    expandedFrom = null;
+    if (previous && page === "find") {
+        Array.from(app.querySelectorAll("[data-expand-plan]"))
+            .find(el => el.dataset.expandPlan === previous)?.focus();
+    }
+});
+
+// Keep the expanded map in sync with the dashboard's refresh cycle.
+const originalMapRefresh = refreshMap;
+refreshMap = function () {
+    originalMapRefresh();
+    updateExpandedPlan();
+};
+
 render();
